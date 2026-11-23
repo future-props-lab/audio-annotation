@@ -1,0 +1,252 @@
+.annotation-emotion-field > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.annotation-emotion-field > span small {
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.annotation-emotion-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.annotation-emotion-targets > button {
+  min-height: 28px;
+  padding: 4px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.annotation-emotion-targets > button:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.annotation-emotion-targets > button.selected {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+.annotation-emotion-targets > button > i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.annotation-emotion-targets > button > svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.annotation-emotion-empty {
+  margin: 0;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.annotation-emotion-custom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
+.annotation-emotion-custom input {
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: 0;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 11px;
+}
+
+.annotation-emotion-custom.selected input {
+  border-color: var(--accent-line);
+}
+
+.annotation-emotion-custom button {
+  min-height: 34px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 10px;
+}
+
+.annotation-emotion-custom button:not(:disabled):hover {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.annotation-emotion-custom button:disabled,
+.annotation-emotion-custom input:disabled {
+  opacity: 0.48;
+}
+
+.annotation-emotion-custom svg {
+  width: 12px;
+}
+
+.annotation-emotion-custom input:focus-visible,
+.annotation-emotion-custom button:focus-visible,
+.annotation-emotion-targets > button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.annotation-emotion-vocab-notice {
+  margin: 0;
+  color: var(--warning, #b7791f);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.annotation-emotion-manager-notice {
+  display: block;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.annotation-emotion-preset-list {
+  display: grid;
+  gap: 4px;
+  max-height: 132px;
+  overflow: auto;
+}
+
+.annotation-emotion-preset-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.annotation-emotion-preset-row > i {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 6px;
+  background: var(--emotion-color, var(--faint));
+}
+
+.annotation-emotion-preset-row > span {
+  min-height: 28px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.annotation-emotion-preset-row > i.calm {
+  --emotion-color: #61a5c2;
+}
+
+.annotation-emotion-preset-row > i.happy {
+  --emotion-color: #e7a72f;
+}
+
+.annotation-emotion-preset-row > i.sad {
+  --emotion-color: #7586e5;
+}
+
+.annotation-emotion-preset-row > i.angry {
+  --emotion-color: #e2645a;
+}
+
+.annotation-emotion-preset-row > i.surprised {
+  --emotion-color: #b873d1;
+}
+
+.annotation-emotion-preset-row > i.fearful {
+  --emotion-color: #7f8d86;
+}
+
+.annotation-emotion-list > div {
+  grid-template-columns: 32px minmax(0, 1fr) 32px;
+  gap: 6px;
+}
+
+.annotation-emotion-list input {
+  min-height: 32px;
+}
+
+.annotation-emotion-list > div > button {
+  width: 32px;
+  height: 32px;
+}
+
+.annotation-speaker-list.annotation-emotion-list > p {
+  margin: 0;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.annotation-modal > footer.annotation-emotion-manager-footer {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.annotation-emotion-manager-add {
+  flex: 1 1 220px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.annotation-emotion-manager-add input {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: 0;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.annotation-emotion-manager-add input:focus {
+  border-color: var(--accent);
+}
+
+.annotation-emotion-manager-add > .btn {
+  min-height: 32px;
+  white-space: nowrap;
+}

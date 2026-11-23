@@ -1,0 +1,16 @@
+{
+  "tests/apps/audio_annotation/test_annotation_editing_ports.py": {
+    "sha256": "a19c1875cdbd35bff74416e560f3560a096e2e18fe558a6c0898ea61f847d652",
+    "test_functions": [
+      "test_sql_adapter_rolls_back_cancelled_document_write"
+    ],
+    "adaptation": "Owned imports and independent app fixtures; original website process harness replaced by real Core/app workspace acceptance."
+  },
+  "tests/apps/audio_annotation/test_annotation_transcribe_ports.py": {
+    "sha256": "3f9d07880743b8c144f6dc0a4a1198db2117dfb266352b9e950c974cc076f58c",
+    "test_functions": [
+      "test_transcription_calls_executor_once_and_closes_upload_after_unknown_result"
+    ],
+    "adaptation": "Owned imports and independent app fixtures; original website process harness replaced by real Core/app workspace acceptance."
+  }
+}

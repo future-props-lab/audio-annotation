@@ -1,9 +1,60 @@
 # 录音标注工坊
 
-独立 Python 服务、原 FPL 界面与 DeepSeek Harness 连接插件。默认端口 9365，分支 main。
+独立应用服务、迁入的 FPL 界面和 DeepSeek Harness 插件。默认端口 **9365**，交付分支 **main**。WAV/录音导入、波形、切分、说话人与情绪标注、片段转录、导出及 Galgame 交接。
 
-当前正在迁入；完整功能验收尚未完成，请勿部署为正式服务。
+应用拥有业务、素材与任务；**未来道具研究所（Core 0.4.0+）**统一管理账号和公共模型能力。运行不依赖 FPL 源码或其他应用的私有数据库。
 
-依赖 Node.js 22+、pnpm、uv、FFmpeg。安装：`pnpm setup`；构建：`pnpm build`；测试：`pnpm test` 和 `uv run pytest`。正式状态位于 `.runtime/`，旧 FPL 状态不自动导入。
+## 安装与启动
 
-服务与 DSH 插件分别构建，关闭 DSH 不停止服务。身份统一由 Core 提供。来源记录见 docs/source-extraction.json 与 docs/web-extraction.json。
+需要 Node.js 22+、pnpm、uv 和 FFmpeg/ffprobe。
+
+```sh
+pnpm setup
+pnpm start
+```
+
+首次连接：在 Core 仓库运行 `pnpm dashboard --no-open --output /安全目录/core-login.json` 获取一次性登录文件；在本仓库运行：
+
+```sh
+.runtime/venv/bin/python -m fpl_annotation.cli connect-core --launch-file /安全目录/core-login.json
+pnpm open
+```
+
+登录文件必须为仅所有者可读的普通文件。每次连接另一个应用前重新生成一次登录文件。应用登录使用 Core 账号，不建立另一套密码。Core 的“账号与授权”可设置初始账号密码、创建账号、重置密码及撤销授权。
+
+启动后打开 [本机应用](http://127.0.0.1:9365/apps/audio-annotation)，并会在该账号的 Core 应用目录登记。另一个账号首次使用时，通过 Core 登录本应用，保存与前一个账号隔离的状态。`pnpm status` 查看状态，`pnpm stop` 优雅停止；关闭 DSH 不停止应用。
+
+## DSH 插件与发布包
+
+```sh
+pnpm pack:plugin
+pnpm release:service
+```
+
+产物在 `.runtime/packages/`。在 DSH 中安装插件 tarball，配置 `endpoint` 和初始化生成的 `.runtime/application/plugin.json` **绝对路径**。详见 [插件安装](docs/PLUGIN.zh.md)。插件登记应用与公开工具，不启动或停止 Python。
+
+`src/icon.svg` 是可分发的通用回退。此机器的应用头像放 `.runtime/assets/brand/audio-annotation-mark.png`，本地打包器会使用它；头像不提交到 Git。服务页面、Core 卡片和浏览器 favicon 使用同一个应用头像入口。
+
+## 账号、状态与恢复
+
+`.runtime/` 保存正式环境、构建、密钥、配置、素材和数据库；`.local/` 只保存可重建的验收产物。新应用从空状态启动，不自动读取旧 FPL 数据或改写原文档中心。
+
+账号 ID 由 Core 验证后确定，普通账号与管理员都不能读取其他账号的私人资源。
+
+长任务保留 CAS、幂等请求和持久回执。Core 提交结果未知时不自动重发付费请求；写作/识别适配回执可通过 `/v1/app/core-reconcile/{原请求ID}` 核对。未安装的目标应用会明确返回暂不可用。跨应用使用同一个 Core 账号，源和目标均需获得该账号授权。
+
+## 开发与验证
+
+```sh
+pnpm build
+pnpm test
+pnpm test:python
+```
+
+当前应用回归：5 个 Python 测试；Node 插件和进程生命周期测试另行运行。真实服务组合验收覆盖 Core 双账号登录、私人资源隔离、原生 PPTX、知识库与社区授权、官方导入、写作、WAV 转录、飞书完整同步和 FFmpeg 视频片段交接。模型与飞书的外部响应使用确定性夹具；不以此宣称验证了真实付费供应商。
+
+源码来源、SHA256 和迁入范围见 [迁移说明](docs/migration.md)、`docs/source-extraction.json`、`docs/web-extraction.json` 和 `docs/unit-test-extraction.json`。接口归本仓库所有；通过公开 Core HTTP/WS 使用基础能力，不导入 Core 私有实现。
+
+## 配对恢复
+
+在原 Core 账号下重新生成一次性登录文件，再运行 `connect-core --renew-identity --launch-file ...` 可显式撤销旧应用身份并重新登记。该动作保留业务数据，并将旧身份配置留在状态目录的 `identity-recovery/`。不会自动把私人数据移交给另一个 Core 账号或新的空 Core 配置；这种情况应恢复原配置。普通的“撤销授权”只需再次用该账号登录应用即可重新授权。

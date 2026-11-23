@@ -1,0 +1,15 @@
+{
+  "ported": {},
+  "website_tests_requiring_independent_equivalents": {
+    "test_annotation_editing_ports.py": "website integration fixture",
+    "test_annotation_creation_ports.py": "external provider assembly",
+    "test_annotation_transcription_protocol.py": "website integration fixture",
+    "test_annotation_asset_protocol.py": "website integration fixture",
+    "test_annotation_transfer.py": "website integration fixture",
+    "test_audio_annotation.py": "website integration fixture",
+    "test_annotation_saved_audio_ports.py": "website integration fixture",
+    "test_annotation_transcribe_ports.py": "external provider assembly",
+    "test_annotation_website_imports.py": "website integration fixture"
+  },
+  "validation": "独立 Python 环境运行保留的原业务断言；跨应用端到端用例在总仓库使用公开 CLI/HTTP/WS 验收。不得将未选入的旧网站组合测试计为通过。"
+}

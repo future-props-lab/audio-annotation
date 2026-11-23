@@ -1,0 +1,175 @@
+.annotation-inspector-empty svg {
+  width: 36px;
+  height: 36px;
+  color: var(--faint);
+}
+
+.annotation-inspector-empty strong {
+  color: var(--text-strong);
+}
+
+.annotation-speaker-modal {
+  width: min(600px, 100%);
+}
+
+.annotation-speaker-import {
+  margin: 0 0 18px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 11px;
+  background: var(--accent-soft);
+}
+
+.annotation-speaker-import > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+
+.annotation-speaker-import strong {
+  color: var(--text-strong);
+  font-size: 13px;
+}
+
+.annotation-speaker-import small,
+.annotation-speaker-import p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.annotation-speaker-import-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.annotation-speaker-import-controls > .custom-select {
+  min-width: 0;
+}
+
+.annotation-speaker-import-controls > .btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.annotation-delete-speaker-modal {
+  width: min(480px, 100%);
+}
+
+.annotation-delete-speaker-modal > p {
+  margin: 0 0 15px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.annotation-delete-speaker-modal > .custom-select {
+  width: 100%;
+}
+
+.annotation-speaker-list {
+  display: grid;
+  gap: 8px;
+}
+
+.annotation-speaker-list > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 8px;
+}
+
+.annotation-speaker-list input {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.annotation-speaker-list input:focus {
+  border-color: var(--accent);
+}
+
+.annotation-speaker-list > div > button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--danger);
+}
+
+.annotation-speaker-list > div > button svg {
+  width: 15px;
+}
+
+.annotation-speaker-list > p {
+  padding: 28px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.annotation-export-modal {
+  width: min(540px, 100%);
+}
+
+.annotation-export-options {
+  display: grid;
+  gap: 9px;
+}
+
+.annotation-export-options > button {
+  width: 100%;
+  padding: 13px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+}
+
+.annotation-export-options > button:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.annotation-export-options > button:disabled {
+  opacity: 0.48;
+}
+
+.annotation-export-options > button > svg:first-child {
+  width: 23px;
+  color: var(--accent);
+}
+
+.annotation-export-options > button > svg:last-child {
+  width: 15px;
+  color: var(--muted);
+}
+
+.annotation-export-options span {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.annotation-export-options strong {
+  color: var(--text-strong);
+}
+
+.annotation-export-options small {
+  color: var(--muted);
+}

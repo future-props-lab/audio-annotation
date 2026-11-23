@@ -1,0 +1,1257 @@
+{
+  "operations": {
+    "DELETE /v1/audio-annotation/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "annotation"
+    },
+    "DELETE /v1/director-desk/motions/{motion_key}": {
+      "method": "delete_motion",
+      "resource": "director"
+    },
+    "DELETE /v1/director-desk/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "director"
+    },
+    "DELETE /v1/file-folders/{folder_id}": {
+      "method": "delete_file_folder",
+      "resource": "files"
+    },
+    "DELETE /v1/files/{asset_id}": {
+      "method": "delete_file",
+      "resource": "files"
+    },
+    "DELETE /v1/galgame-workshop/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "galgame"
+    },
+    "DELETE /v1/galgame-workshop/projects/{project_id}/assets/{asset_id}": {
+      "method": "delete_project_asset",
+      "resource": "galgame"
+    },
+    "DELETE /v1/integrations/mcp/{integration_id}": {
+      "method": "delete_mcp",
+      "resource": "integrations"
+    },
+    "DELETE /v1/integrations/skills/{skill_id}": {
+      "method": "delete_skill",
+      "resource": "integrations"
+    },
+    "DELETE /v1/integrations/tool-apis/{integration_id}": {
+      "method": "delete_tool_api",
+      "resource": "integrations"
+    },
+    "DELETE /v1/model-inference/assets/{asset_id}": {
+      "method": "delete_asset",
+      "resource": "inference"
+    },
+    "DELETE /v1/model-inference/tasks/{task_id}": {
+      "method": "delete_task",
+      "resource": "inference"
+    },
+    "DELETE /v1/presentation-workshop/examples/{example_id}": {
+      "method": "delete_example",
+      "resource": "presentation"
+    },
+    "DELETE /v1/presentation-workshop/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "presentation"
+    },
+    "DELETE /v1/presentation-workshop/templates/{template_id}": {
+      "method": "delete_template",
+      "resource": "presentation"
+    },
+    "DELETE /v1/spreadsheet-workshop/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "spreadsheet"
+    },
+    "DELETE /v1/thought-workshop/knowledge-bases/{project_id}": {
+      "method": "trash_knowledge_base",
+      "resource": "thought"
+    },
+    "DELETE /v1/thought-workshop/notes/{note_id}": {
+      "method": "delete_note",
+      "resource": "thought"
+    },
+    "DELETE /v1/thought-workshop/notes/{note_id}/checkpoints/{checkpoint_id}": {
+      "method": "delete_checkpoint",
+      "resource": "thought"
+    },
+    "DELETE /v1/thought-workshop/templates/{template_id}": {
+      "method": "delete_template",
+      "resource": "thought"
+    },
+    "DELETE /v1/video-editor/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "video"
+    },
+    "DELETE /v1/video-editor/projects/{project_id}/assets/{asset_id}": {
+      "method": "delete_asset",
+      "resource": "video"
+    },
+    "DELETE /v1/video-editor/projects/{project_id}/renders/{task_id}": {
+      "method": "delete_render",
+      "resource": "video"
+    },
+    "DELETE /v1/visual-workshop/projects/{project_id}": {
+      "method": "delete_project",
+      "resource": "visual"
+    },
+    "DELETE /v1/visual-workshop/projects/{project_id}/asset-references/{reference_id}": {
+      "method": "delete_asset_reference",
+      "resource": "visual"
+    },
+    "GET /v1/audio-annotation/projects": {
+      "method": "list_projects",
+      "resource": "annotation"
+    },
+    "GET /v1/audio-annotation/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "annotation"
+    },
+    "GET /v1/audio-annotation/projects/{project_id}/document": {
+      "method": "get_document",
+      "resource": "annotation"
+    },
+    "GET /v1/audio-annotation/projects/{project_id}/export": {
+      "method": "export_annotation",
+      "resource": "annotation"
+    },
+    "GET /v1/audio-annotation/projects/{project_id}/segments/{segment_id}/audio": {
+      "method": "download_segment_audio",
+      "resource": "annotation"
+    },
+    "GET /v1/audio-annotation/projects/{project_id}/waveform": {
+      "method": "get_waveform",
+      "resource": "annotation"
+    },
+    "GET /v1/director-desk/library/files/{key}": {
+      "method": "download_library_file",
+      "resource": "director"
+    },
+    "GET /v1/director-desk/motions": {
+      "method": "list_motions",
+      "resource": "director"
+    },
+    "GET /v1/director-desk/motions/{motion_key}": {
+      "method": "get_motion",
+      "resource": "director"
+    },
+    "GET /v1/director-desk/projects": {
+      "method": "list_projects",
+      "resource": "director"
+    },
+    "GET /v1/director-desk/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "director"
+    },
+    "GET /v1/director-desk/projects/{project_id}/files/{key}": {
+      "method": "download_project_file",
+      "resource": "director"
+    },
+    "GET /v1/file-folders": {
+      "method": "list_file_folders",
+      "resource": "files"
+    },
+    "GET /v1/file-library/content-audits/{operation_id}": {
+      "method": "get_file_content_audit",
+      "resource": "files"
+    },
+    "GET /v1/file-storage/layout": {
+      "method": "storage_layout_status",
+      "resource": "files"
+    },
+    "GET /v1/files": {
+      "method": "list_files",
+      "resource": "files"
+    },
+    "GET /v1/files/{asset_id}/content": {
+      "method": "preview_file",
+      "resource": "files"
+    },
+    "GET /v1/files/{asset_id}/download": {
+      "method": "download_file",
+      "resource": "files"
+    },
+    "GET /v1/galgame-workshop/projects": {
+      "method": "list_projects",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/annotation-imports/{import_id}": {
+      "method": "get_annotation_import",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/assets": {
+      "method": "list_project_assets",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/assets/asr/settings": {
+      "method": "get_asr_settings",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/assets/asr/transcriptions": {
+      "method": "list_transcriptions",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/assets/overview": {
+      "method": "get_project_asset_overview",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/assets/package-manifest": {
+      "method": "get_project_package_manifest",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/snapshot": {
+      "method": "export_project_snapshot",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/story": {
+      "method": "get_story",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/story/portrait-upgrade": {
+      "method": "preview_portrait_upgrade",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/story/report": {
+      "method": "get_story_report",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/story/snapshots": {
+      "method": "list_story_snapshots",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/video-editor-handoffs": {
+      "method": "list_handoffs",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/video-editor-handoffs/{task_id}": {
+      "method": "get_handoff",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/video-exports": {
+      "method": "list_video_exports",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/video-exports/{export_id}": {
+      "method": "get_video_export",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/projects/{project_id}/video-exports/{export_id}/download": {
+      "method": "download_video_export",
+      "resource": "galgame"
+    },
+    "GET /v1/galgame-workshop/story-migrations/status": {
+      "method": "get_story_migration_status",
+      "resource": "galgame"
+    },
+    "GET /v1/integrations/mcp": {
+      "method": "mcp_servers",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/mcp/{integration_id}": {
+      "method": "mcp_server",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/mcp/{integration_id}/tools": {
+      "method": "mcp_tools",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/skills": {
+      "method": "skills",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/skills/{skill_id}": {
+      "method": "skill",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/skills/{skill_id}/versions": {
+      "method": "skill_versions",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/skills/{skill_id}/versions/{version}/content": {
+      "method": "skill_version_content",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/skills/{skill_id}/versions/{version}/skill-md": {
+      "method": "skill_version_markdown",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/tool-apis": {
+      "method": "tool_apis",
+      "resource": "integrations"
+    },
+    "GET /v1/integrations/tool-apis/{integration_id}": {
+      "method": "tool_api",
+      "resource": "integrations"
+    },
+    "GET /v1/interview-assistant/rooms": {
+      "method": "list_interview_rooms",
+      "resource": "interview"
+    },
+    "GET /v1/interview-assistant/rooms/{room_id}": {
+      "method": "get_interview_room",
+      "resource": "interview"
+    },
+    "GET /v1/llm-call-logs": {
+      "method": "list_logs",
+      "resource": "logs"
+    },
+    "GET /v1/llm-call-logs/stats": {
+      "method": "stats",
+      "resource": "logs"
+    },
+    "GET /v1/llm-call-logs/{log_id}": {
+      "method": "detail",
+      "resource": "logs"
+    },
+    "GET /v1/llm-call-logs/{log_id}/reproduction-bundle": {
+      "method": "reproduction_bundle",
+      "resource": "logs"
+    },
+    "GET /v1/model-inference/options": {
+      "method": "model_options",
+      "resource": "inference"
+    },
+    "GET /v1/model-inference/tasks": {
+      "method": "list_tasks",
+      "resource": "inference"
+    },
+    "GET /v1/model-inference/tasks/{task_id}": {
+      "method": "get_task",
+      "resource": "inference"
+    },
+    "GET /v1/model-inference/tasks/{task_id}/content": {
+      "method": "download_result",
+      "resource": "inference"
+    },
+    "GET /v1/motion-compositor/projects": {
+      "method": "list_projects",
+      "resource": "motion_compositor"
+    },
+    "GET /v1/motion-compositor/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "motion_compositor"
+    },
+    "GET /v1/motion-compositor/projects/{project_id}/document": {
+      "method": "get_document",
+      "resource": "motion_compositor"
+    },
+    "GET /v1/presentation-workshop/examples": {
+      "method": "list_examples",
+      "resource": "presentation"
+    },
+    "GET /v1/presentation-workshop/examples/{example_id}": {
+      "method": "get_example",
+      "resource": "presentation"
+    },
+    "GET /v1/presentation-workshop/projects": {
+      "method": "list_projects",
+      "resource": "presentation"
+    },
+    "GET /v1/presentation-workshop/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "presentation"
+    },
+    "GET /v1/presentation-workshop/templates": {
+      "method": "list_templates",
+      "resource": "presentation"
+    },
+    "GET /v1/presentation-workshop/templates/{template_id}": {
+      "method": "get_template",
+      "resource": "presentation"
+    },
+    "GET /v1/spreadsheet-workshop/projects": {
+      "method": "list_projects",
+      "resource": "spreadsheet"
+    },
+    "GET /v1/spreadsheet-workshop/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "spreadsheet"
+    },
+    "GET /v1/spreadsheet-workshop/projects/{project_id}/original": {
+      "method": "download_original",
+      "resource": "spreadsheet"
+    },
+    "GET /v1/spreadsheet-workshop/projects/{project_id}/range": {
+      "method": "read_range",
+      "resource": "spreadsheet"
+    },
+    "GET /v1/thought-workshop/backup": {
+      "method": "backup",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/knowledge-bases": {
+      "method": "knowledge_bases",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/knowledge-bases/{project_id}": {
+      "method": "knowledge_base",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/knowledge-bases/{project_id}/directory": {
+      "method": "directory",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/knowledge-bases/{project_id}/export-snapshot": {
+      "method": "library_export_snapshot",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/models": {
+      "method": "writing_models",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes": {
+      "method": "list_notes",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}": {
+      "method": "get_note",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/backlinks": {
+      "method": "note_backlinks",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/checkpoints": {
+      "method": "checkpoints",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/copy-snapshot": {
+      "method": "copy_snapshot",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/export": {
+      "method": "export_note_content",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/history": {
+      "method": "note_history",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/history/{history_id}": {
+      "method": "note_history_detail",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/multitable": {
+      "method": "get_multitable",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/multitable/history": {
+      "method": "list_multitable_history",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/notes/{note_id}/multitable/history/{revision}": {
+      "method": "get_multitable_history",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/search": {
+      "method": "global_search",
+      "resource": "thought"
+    },
+    "GET /v1/thought-workshop/templates": {
+      "method": "templates",
+      "resource": "thought"
+    },
+    "GET /v1/video-editor/import-sources": {
+      "method": "import_sources",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects": {
+      "method": "list_projects",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/assets": {
+      "method": "list_assets",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/assets/{asset_id}/{variant}": {
+      "method": "asset_variant",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/preview/frame": {
+      "method": "exact_frame",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/renders": {
+      "method": "list_renders",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/renders/{task_id}": {
+      "method": "get_render",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/segment-exports": {
+      "method": "list_segment_exports",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/segment-exports/{task_id}": {
+      "method": "get_segment_export",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/segment-exports/{task_id}/download": {
+      "method": "download_segment_export",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/snapshot": {
+      "method": "export_project_snapshot",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/text-clips/{clip_id}/layer": {
+      "method": "text_clip_layer",
+      "resource": "video"
+    },
+    "GET /v1/video-editor/projects/{project_id}/timeline": {
+      "method": "get_timeline",
+      "resource": "video"
+    },
+    "GET /v1/visual-workshop/asset-cards": {
+      "method": "list_account_asset_cards",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/asset-cards/{card_id}": {
+      "method": "get_account_asset_card",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/generation-batches": {
+      "method": "list_generation_batches",
+      "resource": "generation"
+    },
+    "GET /v1/visual-workshop/generation-batches/{batch_id}": {
+      "method": "get_generation_batch",
+      "resource": "generation"
+    },
+    "GET /v1/visual-workshop/generation-options": {
+      "method": "generation_options",
+      "resource": "generation"
+    },
+    "GET /v1/visual-workshop/generation-tasks": {
+      "method": "list_generation_tasks",
+      "resource": "generation"
+    },
+    "GET /v1/visual-workshop/generation-tasks/{task_id}": {
+      "method": "get_generation_task",
+      "resource": "generation"
+    },
+    "GET /v1/visual-workshop/material-usage": {
+      "method": "get_visual_material_usage",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects": {
+      "method": "list_projects",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}": {
+      "method": "get_project",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/asset-cards": {
+      "method": "list_visual_asset_cards",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/asset-cards/{card_id}": {
+      "method": "get_visual_asset_card",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/canvas": {
+      "method": "get_canvas",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/creation-links": {
+      "method": "get_creation_links",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs": {
+      "method": "list_node_outputs",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs/{output_id}": {
+      "method": "get_node_output",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/snapshot": {
+      "method": "export_project_snapshot",
+      "resource": "visual"
+    },
+    "GET /v1/visual-workshop/projects/{project_id}/storyboard": {
+      "method": "get_storyboard",
+      "resource": "visual"
+    },
+    "PATCH /v1/audio-annotation/projects/{project_id}": {
+      "method": "patch_project",
+      "resource": "annotation"
+    },
+    "PATCH /v1/director-desk/projects/{project_id}": {
+      "method": "patch_project",
+      "resource": "director"
+    },
+    "PATCH /v1/file-folders/{folder_id}": {
+      "method": "patch_file_folder",
+      "resource": "files"
+    },
+    "PATCH /v1/files/{asset_id}": {
+      "method": "patch_file",
+      "resource": "files"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}": {
+      "method": "patch_project",
+      "resource": "galgame"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}/assets/asr/settings": {
+      "method": "patch_asr_settings",
+      "resource": "galgame"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}/assets/{asset_id}": {
+      "method": "patch_project_asset",
+      "resource": "galgame"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}/assets/{asset_id}/transcript": {
+      "method": "patch_asset_transcript",
+      "resource": "galgame"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}/story/dialogue": {
+      "method": "patch_story_dialogue",
+      "resource": "galgame"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}/story/edits": {
+      "method": "patch_story_edits",
+      "resource": "galgame"
+    },
+    "PATCH /v1/galgame-workshop/projects/{project_id}/story/stage-expression": {
+      "method": "patch_story_stage_expression",
+      "resource": "galgame"
+    },
+    "PATCH /v1/integrations/mcp/{integration_id}": {
+      "method": "update_mcp",
+      "resource": "integrations"
+    },
+    "PATCH /v1/integrations/skills/{skill_id}": {
+      "method": "update_skill",
+      "resource": "integrations"
+    },
+    "PATCH /v1/integrations/tool-apis/{integration_id}": {
+      "method": "update_tool_api",
+      "resource": "integrations"
+    },
+    "PATCH /v1/video-editor/projects/{project_id}": {
+      "method": "patch_project",
+      "resource": "video"
+    },
+    "PATCH /v1/visual-workshop/projects/{project_id}": {
+      "method": "patch_project",
+      "resource": "visual"
+    },
+    "PATCH /v1/visual-workshop/projects/{project_id}/asset-references/{reference_id}": {
+      "method": "patch_asset_reference",
+      "resource": "visual"
+    },
+    "POST /v1/audio-annotation/imports": {
+      "method": "import_project",
+      "resource": "annotation"
+    },
+    "POST /v1/audio-annotation/projects": {
+      "method": "create_project",
+      "resource": "annotation"
+    },
+    "POST /v1/audio-annotation/projects/{project_id}/document/operations": {
+      "method": "apply_annotation_operations",
+      "resource": "annotation"
+    },
+    "POST /v1/audio-annotation/projects/{project_id}/segment-transcriptions": {
+      "method": "transcribe_segment",
+      "resource": "annotation"
+    },
+    "POST /v1/audio-annotation/projects/{project_id}/segments/{segment_id}/transcribe-saved": {
+      "method": "transcribe_saved_segment",
+      "resource": "annotation"
+    },
+    "POST /v1/audio-annotation/transcription-imports": {
+      "method": "import_transcription",
+      "resource": "annotation"
+    },
+    "POST /v1/director-desk/library/files": {
+      "method": "upload_library_file",
+      "resource": "director"
+    },
+    "POST /v1/director-desk/projects": {
+      "method": "create_project",
+      "resource": "director"
+    },
+    "POST /v1/director-desk/projects/{project_id}/files": {
+      "method": "upload_project_file",
+      "resource": "director"
+    },
+    "POST /v1/director-desk/projects/{project_id}/tools": {
+      "method": "call_tool",
+      "resource": "director"
+    },
+    "POST /v1/file-folders": {
+      "method": "create_file_folder",
+      "resource": "files"
+    },
+    "POST /v1/file-library/asset-imports": {
+      "method": "import_project_assets_to_library",
+      "resource": "files"
+    },
+    "POST /v1/file-library/content-audits": {
+      "method": "create_file_content_audit",
+      "resource": "files"
+    },
+    "POST /v1/file-library/content-audits/{operation_id}/clean": {
+      "method": "clean_file_duplicate_group",
+      "resource": "files"
+    },
+    "POST /v1/file-library/content-audits/{operation_id}/prepare": {
+      "method": "prepare_file_duplicate_group",
+      "resource": "files"
+    },
+    "POST /v1/file-library/content-audits/{operation_id}/restore": {
+      "method": "restore_file_duplicate_group",
+      "resource": "files"
+    },
+    "POST /v1/file-storage/open-folder": {
+      "method": "reveal_library_folder",
+      "resource": "files"
+    },
+    "POST /v1/files": {
+      "method": "upload_file",
+      "resource": "files"
+    },
+    "POST /v1/files/content-identities": {
+      "method": "inspect_file_content_identities",
+      "resource": "files"
+    },
+    "POST /v1/files/svg/preview": {
+      "method": "preview_svg",
+      "resource": "files"
+    },
+    "POST /v1/files/{asset_id}/crop": {
+      "method": "crop_file_image",
+      "resource": "files"
+    },
+    "POST /v1/files/{asset_id}/frames": {
+      "method": "extract_video_frames",
+      "resource": "files"
+    },
+    "POST /v1/galgame-workshop/projects": {
+      "method": "create_project",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/snapshot-imports": {
+      "method": "import_project_snapshot",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/annotation-imports": {
+      "method": "create_annotation_import",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/annotation-imports/preview": {
+      "method": "preview_annotation_import",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets": {
+      "method": "upload_project_asset",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets/asr/match-dialogue": {
+      "method": "match_voice_to_dialogue",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets/asr/transcriptions": {
+      "method": "create_transcriptions",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets/batch": {
+      "method": "batch_upload_project_assets",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets/import-preview": {
+      "method": "preview_project_asset_import",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets/metadata-scan": {
+      "method": "scan_project_asset_metadata",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/assets/repair": {
+      "method": "repair_project_asset",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/open-folder": {
+      "method": "reveal_project_folder",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/story/import": {
+      "method": "import_legacy_story",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/story/operations": {
+      "method": "apply_story_operations",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/story/portrait-upgrade": {
+      "method": "apply_portrait_upgrade",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/story/snapshots/{snapshot_id}/restore": {
+      "method": "restore_story_snapshot",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/video-editor-handoffs": {
+      "method": "create_handoff",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/video-editor-handoffs/{task_id}/cancel": {
+      "method": "cancel_handoff",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/video-exports": {
+      "method": "create_video_export",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/video-exports/frame": {
+      "method": "exact_video_export_frame",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/video-exports/preview": {
+      "method": "preview_video_export",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/projects/{project_id}/video-exports/{export_id}/cancel": {
+      "method": "cancel_video_export",
+      "resource": "galgame"
+    },
+    "POST /v1/galgame-workshop/story-migrations/run": {
+      "method": "run_story_migrations",
+      "resource": "galgame"
+    },
+    "POST /v1/integrations/mcp": {
+      "method": "create_mcp",
+      "resource": "integrations"
+    },
+    "POST /v1/integrations/mcp/{integration_id}/validate": {
+      "method": "validate_mcp",
+      "resource": "integrations"
+    },
+    "POST /v1/integrations/skills": {
+      "method": "create_skill",
+      "resource": "integrations"
+    },
+    "POST /v1/integrations/skills/{skill_id}/versions": {
+      "method": "add_skill_version",
+      "resource": "integrations"
+    },
+    "POST /v1/integrations/tool-apis": {
+      "method": "create_tool_api",
+      "resource": "integrations"
+    },
+    "POST /v1/integrations/tool-apis/{integration_id}/validate": {
+      "method": "validate_tool_api",
+      "resource": "integrations"
+    },
+    "POST /v1/model-inference/assets": {
+      "method": "upload_asset",
+      "resource": "inference"
+    },
+    "POST /v1/model-inference/assets/import": {
+      "method": "import_asset",
+      "resource": "inference"
+    },
+    "POST /v1/model-inference/tasks": {
+      "method": "create_task",
+      "resource": "inference"
+    },
+    "POST /v1/model-inference/tasks/{task_id}/retry-materialization": {
+      "method": "retry_materialization",
+      "resource": "inference"
+    },
+    "POST /v1/model-inference/tasks/{task_id}/save-to-library": {
+      "method": "save_result",
+      "resource": "inference"
+    },
+    "POST /v1/model-inference/text": {
+      "method": "generate_text",
+      "resource": "inference"
+    },
+    "POST /v1/model-inference/text/stream": {
+      "method": "stream_text",
+      "resource": "inference"
+    },
+    "POST /v1/motion-compositor/projects/{project_id}/document/operations": {
+      "method": "edit_document",
+      "resource": "motion_compositor"
+    },
+    "POST /v1/presentation-workshop/examples": {
+      "method": "create_example",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/examples/{example_id}/documents": {
+      "method": "create_from_example",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/imports": {
+      "method": "import_project",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/imports/preview": {
+      "method": "preview_import",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/library/import": {
+      "method": "import_template_bundle",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects": {
+      "method": "create_project",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects/{project_id}/export": {
+      "method": "export_pptx",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects/{project_id}/export/preview": {
+      "method": "preview_export",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects/{project_id}/export/{format}": {
+      "method": "export_file",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects/{project_id}/operations": {
+      "method": "apply_presentation_operations",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects/{project_id}/template/apply": {
+      "method": "apply_template_change",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/projects/{project_id}/template/preview": {
+      "method": "preview_template_change",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/templates": {
+      "method": "create_template",
+      "resource": "presentation"
+    },
+    "POST /v1/presentation-workshop/templates/{template_id}/documents": {
+      "method": "create_from_template",
+      "resource": "presentation"
+    },
+    "POST /v1/spreadsheet-workshop/imports/preview": {
+      "method": "preview_import",
+      "resource": "spreadsheet"
+    },
+    "POST /v1/spreadsheet-workshop/imports/{import_id}/confirm": {
+      "method": "confirm_import",
+      "resource": "spreadsheet"
+    },
+    "POST /v1/spreadsheet-workshop/projects": {
+      "method": "create_project",
+      "resource": "spreadsheet"
+    },
+    "POST /v1/spreadsheet-workshop/projects/{project_id}/export": {
+      "method": "export_workbook",
+      "resource": "spreadsheet"
+    },
+    "POST /v1/spreadsheet-workshop/projects/{project_id}/operations": {
+      "method": "apply_operations",
+      "resource": "spreadsheet"
+    },
+    "POST /v1/thought-workshop/attachments": {
+      "method": "attachments",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/images": {
+      "method": "upload_image",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/imports": {
+      "method": "imports",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/knowledge-bases": {
+      "method": "create_knowledge_base",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/knowledge-bases/{project_id}/documents": {
+      "method": "create_document",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/knowledge-bases/{project_id}/move": {
+      "method": "move_entry",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/knowledge-bases/{project_id}/restore": {
+      "method": "restore_knowledge_base",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/markdown/convert": {
+      "method": "convert_markdown",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes": {
+      "method": "create_note",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/assistant": {
+      "method": "assistant",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/checkpoints": {
+      "method": "create_checkpoint",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/duplicate": {
+      "method": "duplicate_document",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/history/{history_id}/restore": {
+      "method": "restore_note_history",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/conversion-preview": {
+      "method": "preview_multitable_conversion",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/csv-preview": {
+      "method": "preview_multitable_csv",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/history/{revision}/restore": {
+      "method": "restore_multitable_history",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/operations": {
+      "method": "apply_multitable_operations",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/tables/{table_id}/csv-export": {
+      "method": "export_multitable_csv",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/tables/{table_id}/csv-import": {
+      "method": "import_multitable_csv",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/multitable/tables/{table_id}/query": {
+      "method": "query_multitable_records",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/operations": {
+      "method": "apply_note_operations",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/notes/{note_id}/restore": {
+      "method": "restore_note",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/references/resolve": {
+      "method": "resolve_references",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/templates": {
+      "method": "create_template",
+      "resource": "thought"
+    },
+    "POST /v1/thought-workshop/templates/{template_id}/apply": {
+      "method": "apply_template",
+      "resource": "thought"
+    },
+    "POST /v1/video-editor/projects": {
+      "method": "create_project",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/snapshot-imports": {
+      "method": "import_project_snapshot",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/assets": {
+      "method": "upload_asset",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/assets/import": {
+      "method": "import_assets",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/assets/{asset_id}/proxy/retry": {
+      "method": "retry_proxy",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/open-folder": {
+      "method": "reveal_project_folder",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/renders": {
+      "method": "create_render",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/renders/preflight": {
+      "method": "render_preflight",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/renders/{task_id}/cancel": {
+      "method": "cancel_render",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/segment-exports": {
+      "method": "create_segment_export",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/segment-exports/{task_id}/cancel": {
+      "method": "cancel_segment_export",
+      "resource": "video"
+    },
+    "POST /v1/video-editor/projects/{project_id}/timeline/operations": {
+      "method": "apply_timeline_operations",
+      "resource": "video"
+    },
+    "POST /v1/visual-workshop/asset-card-links": {
+      "method": "inspect_visual_asset_card_links",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/asset-cards": {
+      "method": "create_account_asset_card",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/asset-cards/regroup": {
+      "method": "regroup_account_asset_cards",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/generation-batches/{batch_id}/retry-composition": {
+      "method": "retry_image_composition",
+      "resource": "generation"
+    },
+    "POST /v1/visual-workshop/generation-tasks/{task_id}/cancel": {
+      "method": "cancel_generation_task",
+      "resource": "generation"
+    },
+    "POST /v1/visual-workshop/generation-tasks/{task_id}/retry-materialization": {
+      "method": "retry_materialization",
+      "resource": "generation"
+    },
+    "POST /v1/visual-workshop/projects": {
+      "method": "create_project",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/snapshot-imports": {
+      "method": "import_project_snapshot",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/asset-imports": {
+      "method": "import_assets",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/asset-references": {
+      "method": "create_asset_reference",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/canvas/operations": {
+      "method": "apply_canvas_operations",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/generation-batches": {
+      "method": "create_generation_batch",
+      "resource": "generation"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/generation-tasks": {
+      "method": "create_generation_task",
+      "resource": "generation"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/image-compositions": {
+      "method": "create_image_composition",
+      "resource": "generation"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/output-uploads": {
+      "method": "upload_node_output",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/outputs": {
+      "method": "add_node_output",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/open-folder": {
+      "method": "reveal_project_folder",
+      "resource": "visual"
+    },
+    "POST /v1/visual-workshop/projects/{project_id}/reference-images": {
+      "method": "register_project_reference_image",
+      "resource": "visual"
+    },
+    "PUT /v1/audio-annotation/projects/{project_id}/document": {
+      "method": "put_document",
+      "resource": "annotation"
+    },
+    "PUT /v1/audio-annotation/projects/{project_id}/waveform": {
+      "method": "put_waveform",
+      "resource": "annotation"
+    },
+    "PUT /v1/director-desk/motions/{motion_key}": {
+      "method": "save_motion",
+      "resource": "director"
+    },
+    "PUT /v1/galgame-workshop/projects/{project_id}/story": {
+      "method": "put_story",
+      "resource": "galgame"
+    },
+    "PUT /v1/presentation-workshop/examples/{example_id}": {
+      "method": "put_example",
+      "resource": "presentation"
+    },
+    "PUT /v1/presentation-workshop/projects/{project_id}": {
+      "method": "put_project",
+      "resource": "presentation"
+    },
+    "PUT /v1/presentation-workshop/templates/{template_id}": {
+      "method": "put_template",
+      "resource": "presentation"
+    },
+    "PUT /v1/spreadsheet-workshop/projects/{project_id}": {
+      "method": "update_project",
+      "resource": "spreadsheet"
+    },
+    "PUT /v1/thought-workshop/knowledge-bases/{project_id}": {
+      "method": "update_knowledge_base",
+      "resource": "thought"
+    },
+    "PUT /v1/thought-workshop/notes/{note_id}": {
+      "method": "put_note",
+      "resource": "thought"
+    },
+    "PUT /v1/thought-workshop/notes/{note_id}/checkpoints/{checkpoint_id}": {
+      "method": "rename_checkpoint",
+      "resource": "thought"
+    },
+    "PUT /v1/thought-workshop/templates/{template_id}": {
+      "method": "put_template",
+      "resource": "thought"
+    },
+    "PUT /v1/visual-workshop/asset-cards/{card_id}": {
+      "method": "put_account_asset_card",
+      "resource": "visual"
+    },
+    "PUT /v1/visual-workshop/projects/{project_id}/canvas": {
+      "method": "put_canvas",
+      "resource": "visual"
+    },
+    "PUT /v1/visual-workshop/projects/{project_id}/creation-links": {
+      "method": "save_creation_links",
+      "resource": "visual"
+    },
+    "PUT /v1/visual-workshop/projects/{project_id}/nodes/{node_id}/final-output": {
+      "method": "set_node_final_output",
+      "resource": "visual"
+    },
+    "PUT /v1/visual-workshop/projects/{project_id}/storyboard": {
+      "method": "save_storyboard",
+      "resource": "visual"
+    }
+  },
+  "version": 1
+}

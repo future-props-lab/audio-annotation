@@ -1,0 +1,78 @@
+@media (max-width: 1200px) {
+  .annotation-editor-page {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .annotation-editor-page .annotation-editor-grid {
+    display: block;
+    flex: none;
+    min-height: 0;
+  }
+  .annotation-editor-page[data-mobile-panel="waveform"] .annotation-inspector,
+  .annotation-editor-page[data-mobile-panel="inspector"]
+    .annotation-editor-main {
+    display: none;
+  }
+  .annotation-editor-page .annotation-editor-main {
+    min-height: 0;
+  }
+  .annotation-editor-page .annotation-waveform-shell {
+    max-height: none;
+  }
+  .annotation-editor-page .annotation-segment-table-card {
+    flex: none;
+    min-height: min(52vh, 420px);
+  }
+  .annotation-editor-page .annotation-segment-table {
+    min-height: 200px;
+  }
+  .annotation-editor-page .annotation-inspector {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .annotation-editor-page .annotation-editor-header {
+    flex-wrap: wrap;
+  }
+  .annotation-editor-page .annotation-editor-title {
+    min-width: 0;
+  }
+  .annotation-editor-page .annotation-editor-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .annotation-editor-page .annotation-waveform-tools {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .annotation-project-actions {
+    flex-wrap: wrap;
+  }
+  .annotation-project-actions button {
+    white-space: nowrap;
+  }
+  .annotation-project-stats {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .annotation-editor-page .annotation-waveform-meta {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .annotation-editor-page .annotation-waveform-tools {
+    width: 100%;
+    justify-content: flex-start;
+    margin: 0;
+  }
+  .annotation-editor-page .annotation-waveform-navigator {
+    flex-wrap: wrap;
+  }
+  .annotation-editor-page .annotation-waveform-navigator small {
+    width: 100%;
+  }
+}

@@ -1,0 +1,340 @@
+.annotation-projects-page,
+.annotation-editor-page {
+  --annotation-purple: #9b62d0;
+  --annotation-language-blue: #4c8fe8;
+  --annotation-language-teal: #28b8a7;
+  --annotation-language-yellow: #d99b2b;
+  min-width: 0;
+}
+
+.annotation-projects-page {
+  --accent: var(--annotation-purple);
+  --accent-hover: #8548bb;
+  --accent-soft: color-mix(in srgb, var(--annotation-purple) 14%, transparent);
+  --accent-line: color-mix(
+    in srgb,
+    var(--annotation-purple) 42%,
+    var(--border)
+  );
+}
+
+.annotation-editor-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.annotation-editor-header h1 {
+  margin: 8px 0 6px;
+  color: var(--text-strong);
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.annotation-editor-header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.annotation-project-actions,
+.annotation-source-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.annotation-project-actions .btn,
+.annotation-source-actions .btn,
+.annotation-modal .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.annotation-project-actions svg,
+.annotation-source-actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+.annotation-project-stats {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.annotation-project-stats strong {
+  margin-right: 5px;
+  color: var(--text-strong);
+  font-size: 15px;
+}
+
+.annotation-projects-page .workshop-project-copy p {
+  margin: -8px 0 14px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annotation-projects-page .workshop-project-copy h2 {
+  min-height: 0;
+  margin-bottom: 10px;
+}
+
+.annotation-library-search {
+  min-width: 220px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+}
+
+.annotation-library-search svg {
+  width: 16px;
+  color: var(--faint);
+}
+
+.annotation-library-search input {
+  width: 100%;
+  min-height: 38px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.annotation-modal-backdrop {
+  position: fixed;
+  z-index: 95;
+  inset: 0;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+}
+
+.annotation-modal {
+  width: min(680px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+}
+
+.annotation-modal > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.annotation-modal h2 {
+  margin: 5px 0 18px;
+  color: var(--text-strong);
+  font-size: 21px;
+}
+
+.annotation-modal > footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.annotation-field {
+  display: grid;
+  gap: 7px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.annotation-field input,
+.annotation-time-field input {
+  min-height: 40px;
+  padding: 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text);
+  outline: 0;
+}
+
+.annotation-field input:focus,
+.annotation-time-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.annotation-import-note {
+  margin: 12px 0 0;
+  padding: 10px 11px;
+  border: 1px solid var(--accent-line);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.annotation-source-actions {
+  margin: 18px 0 12px;
+}
+
+.annotation-source-actions > span {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.annotation-library-search {
+  margin: 0 0 10px;
+}
+
+.annotation-audio-list {
+  max-height: 270px;
+  display: grid;
+  gap: 6px;
+  overflow: auto;
+}
+
+.annotation-audio-list > button {
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 11px;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  text-align: left;
+}
+
+.annotation-audio-list > button.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.annotation-audio-list > button > svg {
+  width: 19px;
+  color: var(--accent);
+}
+
+.annotation-audio-list > button > span {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.annotation-audio-list strong,
+.annotation-audio-list small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annotation-audio-list small {
+  color: var(--muted);
+}
+
+.annotation-empty-row {
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.annotation-error {
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.annotation-rename-modal {
+  width: min(460px, 100%);
+}
+
+.annotation-editor-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  width: min(1680px, 100%);
+  max-width: 1680px;
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  margin: 0 auto;
+  padding-block: 16px 18px;
+  overflow: hidden;
+}
+
+.annotation-editor-page > .annotation-error,
+.annotation-editor-page > .annotation-conflict,
+.annotation-editor-page > .compact-panel-tabs {
+  flex: none;
+}
+
+.annotation-editor-header {
+  flex: none;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.annotation-editor-title,
+.annotation-editor-actions,
+.annotation-waveform-meta,
+.annotation-transport,
+.annotation-edit-actions,
+.annotation-history,
+.annotation-speaker-field {
+  display: flex;
+  align-items: center;
+}
+
+.annotation-editor-title {
+  min-width: 0;
+  gap: 14px;
+}
+
+.annotation-editor-title > div {
+  min-width: 0;
+}
+
+.annotation-editor-title h1 {
+  margin: 0 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annotation-editor-title p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.annotation-editor-actions {
+  flex: none;
+  gap: 10px;
+}
