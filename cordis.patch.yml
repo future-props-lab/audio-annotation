@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-audio-annotation
+      name: "@dsh-plugin-fpl/dsh-audio-annotation"
+      config:
+        endpoint: http://127.0.0.1:9365
