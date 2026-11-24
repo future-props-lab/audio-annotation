@@ -1,0 +1,64 @@
+[
+  {
+    "name": "fpl_audio_list_projects",
+    "title": "列出录音标注项目",
+    "method": "GET",
+    "path": "/v1/audio-annotation/projects",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_create_project",
+    "title": "创建录音标注项目",
+    "method": "POST",
+    "path": "/v1/audio-annotation/projects",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_import_audio",
+    "title": "导入录音",
+    "method": "POST",
+    "path": "/v1/audio-annotation/imports",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_get_document",
+    "title": "读取标注文档",
+    "method": "GET",
+    "path": "/v1/audio-annotation/projects/{project_id}/document",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_edit_document",
+    "title": "提交标注编辑",
+    "method": "POST",
+    "path": "/v1/audio-annotation/projects/{project_id}/document/operations",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_transcribe_segment",
+    "title": "转录保存片段",
+    "method": "POST",
+    "path": "/v1/audio-annotation/projects/{project_id}/segments/{segment_id}/transcribe-saved",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_export",
+    "title": "导出录音标注",
+    "method": "GET",
+    "path": "/v1/audio-annotation/projects/{project_id}/export",
+    "requiresFfmpeg": false
+  },
+  {
+    "name": "fpl_audio_upload_audio",
+    "title": "上传录音素材",
+    "method": "POST",
+    "path": "/v1/files",
+    "service": "assets"
+  },
+  {
+    "name": "fpl_audio_transcribe_upload",
+    "title": "转录上传片段",
+    "method": "POST",
+    "path": "/v1/audio-annotation/projects/{project_id}/segment-transcriptions"
+  }
+]

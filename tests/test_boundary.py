@@ -26,3 +26,24 @@ async def test_old_tickets_cannot_bypass_core_and_state_is_required(application)
         .headers["content-type"]
         .startswith("image/svg+xml")
     )
+async def test_native_audio_upload_uses_scoped_plugin_identity_without_browser_csrf(paired_application):
+    import hashlib
+    import hmac
+    import io
+    import wave
+    import httpx
+
+    app, _, _, _ = paired_application
+    token = hmac.new(app.state.owner_access.state["session_secret"].encode(), b"dsh-plugin-v1", hashlib.sha256).hexdigest()
+    data = io.BytesIO()
+    with wave.open(data, "wb") as stream:
+        stream.setnchannels(1); stream.setsampwidth(2); stream.setframerate(16000)
+        stream.writeframes(b"\0\0" * 1600)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://127.0.0.1:9365",
+        headers={"Authorization": "Bearer " + token}) as plugin:
+        response = await plugin.post("/v1/files", files={"upload": ("sample.wav", data.getvalue(), "audio/wav")})
+        assert response.status_code == 200, response.text
+        assert response.json()["id"]
+        assert (await plugin.post("/v1/auth/logout")).status_code == 403
+        assert (await plugin.post("/v1/files", headers={"Sec-Fetch-Site": "cross-site"})).status_code == 403
+        assert (await plugin.post("/v1/files", headers={"Authorization": "Bearer wrong"})).status_code == 401

@@ -50,7 +50,8 @@ def create_app(root, *, port=PORT, run_worker=True, web_root=None):
 
     def plugin_actor(request):
         prefix = "/v1/audio-annotation"
-        if request.url.path != prefix and not request.url.path.startswith(prefix + "/"):
+        upload = request.method == "POST" and request.url.path == "/v1/files"
+        if request.url.path != prefix and not request.url.path.startswith(prefix + "/") and not upload:
             return None
         expected = hmac.new(
             access.state["session_secret"].encode(), b"dsh-plugin-v1", hashlib.sha256

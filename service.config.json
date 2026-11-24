@@ -1,0 +1,6 @@
+{
+  "id": "dsh-audio-annotation",
+  "name": "录音标注工坊",
+  "module": "fpl_annotation",
+  "port": 9365
+}
