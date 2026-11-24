@@ -1,5 +1,6 @@
 """Build a portable source/service archive, excluding state, credentials and local art."""
 
+import json
 import subprocess
 import tarfile
 from pathlib import Path
@@ -8,7 +9,8 @@ root = Path(__file__).resolve().parents[1]
 subprocess.run(["node", "scripts/build-web.mjs"], cwd=root, check=True)
 out = root / ".runtime/packages"
 out.mkdir(parents=True, exist_ok=True)
-target = out / "dsh-audio-annotation-service-0.1.0.tar.gz"
+version = json.loads((root / "package.json").read_text())["version"]
+target = out / f"dsh-audio-annotation-service-{version}.tar.gz"
 with tarfile.open(target, "w:gz") as archive:
     for name in [
         "python",

@@ -5,16 +5,39 @@ import { applicationRequest } from "./client.mjs";
 const operations = JSON.parse(
   readFileSync(new URL("./operations.json", import.meta.url), "utf8"),
 );
-const schemas=JSON.parse(readFileSync(new URL('./schemas.json',import.meta.url),'utf8'));
-function describe(operation){
- const selected={},pending=[operation.operation];
- while(pending.length){const value=pending.pop();if(Array.isArray(value)){pending.push(...value);continue}if(!value||typeof value!=='object')continue;
- const name=value.$ref?.split('/').at(-1);if(name&&schemas[name]&&!selected[name]){selected[name]=schemas[name];pending.push(schemas[name])}pending.push(...Object.values(value).filter(v=>v&&typeof v==='object'))}
- return {operation:operation.operation,schemas:selected};
+const schemas = JSON.parse(
+  readFileSync(new URL("./schemas.json", import.meta.url), "utf8"),
+);
+function describe(operation) {
+  const selected = {},
+    pending = [operation.operation];
+  while (pending.length) {
+    const value = pending.pop();
+    if (Array.isArray(value)) {
+      pending.push(...value);
+      continue;
+    }
+    if (!value || typeof value !== "object") continue;
+    const name = value.$ref?.split("/").at(-1);
+    if (name && schemas[name] && !selected[name]) {
+      selected[name] = schemas[name];
+      pending.push(schemas[name]);
+    }
+    pending.push(
+      ...Object.values(value).filter((v) => v && typeof v === "object"),
+    );
+  }
+  return { operation: operation.operation, schemas: selected };
 }
 export const inject = ["dshCore"];
 export const name = "dsh-audio-annotation";
 export const Config = Schema.object({
+  manageService: Schema.boolean()
+    .default(true)
+    .description("随插件开关启动和正常停止服务"),
+  serviceDirectory: Schema.string().description(
+    "独立服务安装目录；留空使用本机安装包登记",
+  ),
   endpoint: Schema.string()
     .default("http://127.0.0.1:9365")
     .description("独立工坊服务地址"),
@@ -22,7 +45,7 @@ export const Config = Schema.object({
     "应用初始化生成的 plugin.json 路径",
   ),
 });
-export function apply(ctx, config = {}) {
+export const apply = (ctx, config = {}) => {
   const endpoint = new URL(config.endpoint || "http://127.0.0.1:9365");
   if (
     endpoint.protocol !== "http:" ||
@@ -34,7 +57,25 @@ export function apply(ctx, config = {}) {
     endpoint.pathname !== "/"
   )
     throw new Error("应用连接必须是本机独立服务地址。");
-  ctx.effect(() => {
+  return (async function* () {
+    const service =
+      config.manageService === false
+        ? null
+        : ctx.dshCore.manageLocalService?.({
+            id: "dsh-audio-annotation",
+            endpoint: endpoint.href,
+            installation: new URL(
+              "./service-installation.json",
+              import.meta.url,
+            ),
+            serviceDirectory: config.serviceDirectory,
+          });
+    if (config.manageService !== false && !service)
+      throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
+    yield async () => {
+      await service?.stop();
+    };
+    await service?.start();
     let disposed = false,
       unregister,
       state;
@@ -109,7 +150,28 @@ export function apply(ctx, config = {}) {
           );
         },
       },
-      {name:'describe_operation',description:'读取指定操作的参数、请求体和引用类型定义。',inputSchema:{type:'object',properties:{operation_id:{type:'string',enum:operations.map(o=>o.operation_id)}},required:['operation_id'],additionalProperties:false},execute:async ({operation_id})=>{const operation=operations.find(o=>o.operation_id===operation_id);if(!operation)throw new Error('应用操作未登记。');return describe(operation)}},
+      {
+        name: "describe_operation",
+        description: "读取指定操作的参数、请求体和引用类型定义。",
+        inputSchema: {
+          type: "object",
+          properties: {
+            operation_id: {
+              type: "string",
+              enum: operations.map((o) => o.operation_id),
+            },
+          },
+          required: ["operation_id"],
+          additionalProperties: false,
+        },
+        execute: async ({ operation_id }) => {
+          const operation = operations.find(
+            (o) => o.operation_id === operation_id,
+          );
+          if (!operation) throw new Error("应用操作未登记。");
+          return describe(operation);
+        },
+      },
     ];
     const register = (ready) => {
       if (disposed || state === ready) return;
@@ -123,7 +185,7 @@ export function apply(ctx, config = {}) {
           description: "录音标注工坊独立应用服务。",
           capabilities: ["音频切分", "说话人", "转录", "标注"],
           package_name: "@dsh-plugin-fpl/dsh-audio-annotation",
-          version: "0.1.0",
+          version: "0.2.0",
           icon: "audio",
           ...(ready
             ? {
@@ -153,10 +215,10 @@ export function apply(ctx, config = {}) {
     register(false);
     void probe();
     const timer = setInterval(() => void probe(), 5000);
-    return () => {
+    yield () => {
       disposed = true;
       clearInterval(timer);
       unregister?.();
     };
-  });
-}
+  })();
+};
