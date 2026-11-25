@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { programAsset } from "@platform/programAsset";
+import { programAsset, localBrandEnabled } from "@platform/programAsset";
 import { LoadingCharacter } from "./LoadingCharacter";
 import "./loading-scene.css";
 
@@ -16,7 +16,7 @@ const PROPS = [
 ];
 
 /** Decorative only: callers own request state, task progress and announcements. */
-export function LoadingScene({
+function BrandedLoadingScene({
   variant = "inline",
   active = true,
   paused = false,
@@ -105,6 +105,29 @@ export function LoadingScene({
           />
         </span>
       ))}
+    </span>
+  );
+}
+
+/** The local build includes the original FPL art; public builds need no personal assets. */
+export function LoadingScene(props: Parameters<typeof BrandedLoadingScene>[0]) {
+  if (localBrandEnabled) return <BrandedLoadingScene {...props} />;
+  return (
+    <span
+      className={`fpl-loading-scene fpl-loading-scene--${props.variant || "inline"}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 40 40" width="40" height="40">
+        <circle
+          cx="20"
+          cy="20"
+          r="15"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeDasharray="70 30"
+        />
+      </svg>
     </span>
   );
 }
