@@ -6,5 +6,5 @@ void runDesktop({
   title: '录音标注工坊', applicationId: 'dsh-audio-annotation', port: 9365,
   python: resolve(root, '.runtime/venv/bin/python'), cwd: root,
   args: ['-m', 'fpl_annotation.cli', 'desktop'], path: '/apps/audio-annotation',
-  env: {PYTHONPATH: [resolve(root, 'python'), resolve(root, '../fpl-core/python')].join(':')},
+  env: {PYTHONPATH: [resolve(root, 'python'), resolve(root, '.runtime/core-source/python')].join(':')},
 });
