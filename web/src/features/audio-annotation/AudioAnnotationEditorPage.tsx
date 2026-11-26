@@ -1,3 +1,4 @@
+import {ProjectFilesLink} from '@shared/ui/ProjectFilesLink';
 import {
   assistantElementSource,
   useAssistantElements,
@@ -239,6 +240,7 @@ export function AudioAnnotationEditorPage({
         dirty={dirty || save.isPending || Boolean(conflict)}
       />
       <header className="annotation-editor-header">
+        <ProjectFilesLink />
         <div className="annotation-editor-title">
           <button
             type="button"

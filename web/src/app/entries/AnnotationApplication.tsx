@@ -80,7 +80,7 @@ function AnnotationContent() {
       module={annotation}
       page="audio-annotation-projects"
       navigate={() => {}}
-      onBack={() => go("/apps")}
+      onBack={() => go("/v1/app/core?target=home")}
     >
       <ApplicationUpdate />
       {writable ? (
