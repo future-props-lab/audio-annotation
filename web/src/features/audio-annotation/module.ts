@@ -10,7 +10,7 @@ const definition = {
     className: "audio-annotation-shell",
     brandClassName: "audio-annotation-brand",
     subtitle: "Audio Annotation",
-    backSubtitle: "浏览全部应用",
+    backSubtitle: "录音标注工坊",
     navigation: [
       {
         page: "audio-annotation-projects",
