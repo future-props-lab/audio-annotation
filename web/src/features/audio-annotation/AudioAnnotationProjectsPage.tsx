@@ -72,7 +72,7 @@ function importedTitle(imported: AudioAnnotationImportFile | null) {
   return imported.source.filename.replace(/\.[^.]+$/, "") || "录音标注";
 }
 
-function ProjectDialog({
+export function AudioAnnotationProjectDialog({
   open,
   imported,
   onClose,
@@ -512,7 +512,7 @@ export function AudioAnnotationProjectsPage({
         </div>
       ) : null}
 
-      <ProjectDialog
+      <AudioAnnotationProjectDialog
         open={dialogOpen}
         imported={imported}
         onClose={() => setDialogOpen(false)}

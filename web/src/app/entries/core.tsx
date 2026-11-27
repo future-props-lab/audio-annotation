@@ -1,7 +1,11 @@
+import { lazy } from "react";
 import { fileBrowser } from "@platform/fileBrowser";
 import { createRoot } from "react-dom/client";
 import { CoreWorkspace, configureCorePlatform } from "@fpl/core-ui";
 import "@fpl/core-ui/style.css";
+const ProductHome = lazy(
+  () => import("@features/audio-annotation/home/AudioHome"),
+);
 configureCorePlatform({
   apiPrefix: "/v1/core",
   routePrefix: "/core",
@@ -15,4 +19,6 @@ configureCorePlatform({
     projectsUrl: "/apps/audio-annotation",
   },
 });
-createRoot(document.getElementById("root")!).render(<CoreWorkspace />);
+createRoot(document.getElementById("root")!).render(
+  <CoreWorkspace home={ProductHome} />,
+);
