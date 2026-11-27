@@ -1,3 +1,7 @@
+import {
+  LibraryBrowser,
+  readLibraryFile,
+} from "@shared/ui/LibraryAttachmentPicker";
 import type { ReactNode } from "react";
 import { useTransferProgress } from "@platform/api/useTransferProgress";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
@@ -142,12 +146,15 @@ function ProjectDialog({
       setError(caught instanceof Error ? caught.message : "任务创建失败"),
   });
 
-  const upload = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
+  const upload = async (
+    file?: File,
+    propagate = false,
+    signal?: AbortSignal,
+  ) => {
     if (!file) return;
     if (file.size > MAX_AUDIO_BYTES) {
       setError("录音不能超过 100 MiB");
+      if (propagate) throw new Error("录音不能超过 100 MiB");
       return;
     }
     if (
@@ -155,6 +162,7 @@ function ProjectDialog({
       !/\.(mp3|wav|m4a|ogg)$/i.test(file.name)
     ) {
       setError("请选择 MP3、WAV、M4A 或 OGG 录音");
+      if (propagate) throw new Error("请选择 MP3、WAV、M4A 或 OGG 录音");
       return;
     }
     try {
@@ -163,12 +171,14 @@ function ProjectDialog({
           onProgress,
         }),
       );
+      if (signal?.aborted) return;
       setSelectedId(stored.id);
       if (!title.trim()) setTitle(stored.display_name);
       await filesQuery.refetch();
       setError("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "录音上传失败");
+      if (propagate) throw caught;
     }
   };
 
@@ -227,7 +237,11 @@ function ProjectDialog({
             type="file"
             accept=".mp3,.wav,.m4a,.ogg,audio/*"
             aria-label="上传录音文件"
-            onChange={(event) => void upload(event)}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              void upload(file);
+            }}
           />
           <button
             type="button"
@@ -236,49 +250,25 @@ function ProjectDialog({
           >
             <Upload aria-hidden /> 上传新录音
           </button>
-          <span>或从文件库选择</span>
         </div>
-        <label className="annotation-library-search">
-          <Search aria-hidden />
-          <input
-            value={query}
-            placeholder="搜索音频文件…"
-            aria-label="搜索音频文件"
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
-        <div
-          className="annotation-audio-list"
-          role="listbox"
-          aria-label="文件库音频"
-        >
-          {files.map((file) => (
-            <button
-              type="button"
-              role="option"
-              aria-selected={selectedId === file.id}
-              className={selectedId === file.id ? "selected" : ""}
-              key={file.id}
-              disabled={file.byte_size > MAX_AUDIO_BYTES}
-              onClick={() => {
-                setSelectedId(file.id);
-                if (!title.trim()) setTitle(file.display_name);
-              }}
-            >
-              <FileMusic aria-hidden />
-              <span>
-                <strong>{file.display_name}</strong>
-                <small>
-                  {file.original_filename} · {bytes(file.byte_size)}
-                </small>
-              </span>
-              {selectedId === file.id ? <CheckCircle2 aria-hidden /> : null}
-            </button>
-          ))}
-          {!filesQuery.isLoading && !files.length ? (
-            <p className="annotation-empty-row">文件库中没有匹配的录音。</p>
-          ) : null}
-        </div>
+        <LibraryBrowser
+          picker
+          accept="audio/*"
+          disabled={create.isPending}
+          onSelect={async (items, signal) => {
+            const item = items[0];
+            if (!item) return;
+            if (item.size > MAX_AUDIO_BYTES)
+              throw new Error("录音不能超过 100 MiB");
+            if (item.source === "core")
+              await upload(await readLibraryFile(item, signal), true, signal);
+            else {
+              signal.throwIfAborted();
+              setSelectedId(item.id);
+              if (!title.trim()) setTitle(item.name);
+            }
+          }}
+        />
         {error ? (
           <p className="annotation-error" role="alert">
             {error}
