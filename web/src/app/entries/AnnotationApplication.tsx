@@ -62,12 +62,7 @@ function AnnotationContent() {
         ) : (
           <ReadOnly
             key={route.projectId}
-            utilities={
-              <WorkshopUtilities
-                application={annotation.definition.name}
-                projectId={route.projectId}
-              />
-            }
+            utilities={<WorkshopUtilities />}
             projectId={route.projectId}
             onOpen={open}
             onBack={() => go(index)}
@@ -85,16 +80,12 @@ function AnnotationContent() {
       <ApplicationUpdate />
       {writable ? (
         <Projects
-          utilities={
-            <WorkshopUtilities application={annotation.definition.name} />
-          }
+          utilities={<WorkshopUtilities />}
           onOpen={open}
         />
       ) : (
         <ReadOnly
-          utilities={
-            <WorkshopUtilities application={annotation.definition.name} />
-          }
+          utilities={<WorkshopUtilities />}
           onOpen={open}
           onBack={() => go(index)}
         />
