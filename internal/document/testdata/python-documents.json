@@ -1,0 +1,445 @@
+{
+  "producer": "Existing provider-owned Python document rules; synthetic inputs only",
+  "cases": [
+    {
+      "name": "legacy-emotion",
+      "duration_ms": 2000,
+      "input": {
+        "expected_revision": 0,
+        "speakers": [
+          {
+            "id": "s1",
+            "name": " Alice ",
+            "color": "#28B8A7"
+          }
+        ],
+        "custom_emotions": [
+          " 开心 "
+        ],
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 0,
+            "end_ms": 1200,
+            "speaker_id": "s1",
+            "emotion": " 开心 ",
+            "text": " 你好 ",
+            "language": "ZH-CN",
+            "localized_texts": [
+              {
+                "language": "EN",
+                "text": "Hello"
+              }
+            ]
+          }
+        ]
+      },
+      "valid": true,
+      "normalized": {
+        "expected_revision": 0,
+        "schema_version": "1.0",
+        "speakers": [
+          {
+            "id": "s1",
+            "name": "Alice",
+            "color": "#28B8A7"
+          }
+        ],
+        "custom_emotions": [
+          {
+            "name": "开心",
+            "color": "#28B8A7"
+          }
+        ],
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 0,
+            "end_ms": 1200,
+            "speaker_id": "s1",
+            "speaker_ids": [
+              "s1"
+            ],
+            "emotion": "开心",
+            "speaker_emotions": [
+              {
+                "speaker_id": "s1",
+                "emotion": "开心"
+              }
+            ],
+            "text": " 你好 ",
+            "language": "zh-cn",
+            "localized_texts": [
+              {
+                "language": "en",
+                "text": "Hello"
+              }
+            ],
+            "status": "draft"
+          }
+        ]
+      }
+    },
+    {
+      "name": "multi-speaker",
+      "duration_ms": 2000,
+      "input": {
+        "expected_revision": 0,
+        "speakers": [
+          {
+            "id": "s1",
+            "name": "Alice",
+            "color": "#28B8A7"
+          },
+          {
+            "id": "s2",
+            "name": "Bob",
+            "color": "#4C8FE8"
+          }
+        ],
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 0,
+            "end_ms": 1200,
+            "speaker_ids": [
+              "s1",
+              "s2"
+            ],
+            "speaker_emotions": [
+              {
+                "speaker_id": "s1",
+                "emotion": "开心"
+              },
+              {
+                "speaker_id": "s2",
+                "emotion": "平静"
+              }
+            ],
+            "text": "hi"
+          }
+        ]
+      },
+      "valid": true,
+      "normalized": {
+        "expected_revision": 0,
+        "schema_version": "1.0",
+        "speakers": [
+          {
+            "id": "s1",
+            "name": "Alice",
+            "color": "#28B8A7"
+          },
+          {
+            "id": "s2",
+            "name": "Bob",
+            "color": "#4C8FE8"
+          }
+        ],
+        "custom_emotions": [],
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 0,
+            "end_ms": 1200,
+            "speaker_id": "s1",
+            "speaker_ids": [
+              "s1",
+              "s2"
+            ],
+            "emotion": null,
+            "speaker_emotions": [
+              {
+                "speaker_id": "s1",
+                "emotion": "开心"
+              },
+              {
+                "speaker_id": "s2",
+                "emotion": "平静"
+              }
+            ],
+            "text": "hi",
+            "language": null,
+            "localized_texts": [],
+            "status": "draft"
+          }
+        ]
+      }
+    },
+    {
+      "name": "casefold-duplicate",
+      "duration_ms": 2000,
+      "input": {
+        "expected_revision": 0,
+        "speakers": [
+          {
+            "id": "a",
+            "name": "Straße",
+            "color": "#28B8A7"
+          },
+          {
+            "id": "b",
+            "name": "STRASSE",
+            "color": "#4C8FE8"
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "too-short",
+      "duration_ms": 2000,
+      "input": {
+        "expected_revision": 0,
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 0,
+            "end_ms": 99
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "unsorted",
+      "duration_ms": 2000,
+      "input": {
+        "expected_revision": 0,
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 200,
+            "end_ms": 500
+          },
+          {
+            "id": "seg2",
+            "start_ms": 100,
+            "end_ms": 200
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "missing-speaker",
+      "duration_ms": 2000,
+      "input": {
+        "expected_revision": 0,
+        "segments": [
+          {
+            "id": "seg1",
+            "start_ms": 0,
+            "end_ms": 500,
+            "speaker_ids": [
+              "absent"
+            ]
+          }
+        ]
+      },
+      "valid": false
+    }
+  ],
+  "editing": {
+    "current": {
+      "expected_revision": 0,
+      "schema_version": "1.0",
+      "speakers": [
+        {
+          "id": "s1",
+          "name": "Alice",
+          "color": "#28B8A7"
+        }
+      ],
+      "custom_emotions": [],
+      "segments": [
+        {
+          "id": "seg1",
+          "start_ms": 0,
+          "end_ms": 2000,
+          "speaker_id": "s1",
+          "speaker_ids": [
+            "s1"
+          ],
+          "emotion": null,
+          "speaker_emotions": [],
+          "text": "line one",
+          "language": null,
+          "localized_texts": [],
+          "status": "draft"
+        }
+      ]
+    },
+    "operations": [
+      {
+        "name": "split",
+        "command": {
+          "expected_revision": 0,
+          "request_id": "synthetic-split",
+          "operations": [
+            {
+              "action": "split",
+              "id": "seg1",
+              "new_id": "seg2",
+              "at_ms": 1000
+            }
+          ]
+        },
+        "fingerprint": "1e60dff1b3757a53b7d2ac8d4acf0b498f3a6a0fa0aa0826aa1ca1134bfcd582",
+        "result": {
+          "expected_revision": 0,
+          "schema_version": "1.0",
+          "speakers": [
+            {
+              "id": "s1",
+              "name": "Alice",
+              "color": "#28B8A7"
+            }
+          ],
+          "custom_emotions": [],
+          "segments": [
+            {
+              "id": "seg1",
+              "start_ms": 0,
+              "end_ms": 1000,
+              "speaker_id": "s1",
+              "speaker_ids": [
+                "s1"
+              ],
+              "emotion": null,
+              "speaker_emotions": [],
+              "text": "line one",
+              "language": null,
+              "localized_texts": [],
+              "status": "draft"
+            },
+            {
+              "id": "seg2",
+              "start_ms": 1000,
+              "end_ms": 2000,
+              "speaker_id": "s1",
+              "speaker_ids": [
+                "s1"
+              ],
+              "emotion": null,
+              "speaker_emotions": [],
+              "text": "",
+              "language": null,
+              "localized_texts": [],
+              "status": "draft"
+            }
+          ]
+        }
+      },
+      {
+        "name": "edit",
+        "command": {
+          "expected_revision": 0,
+          "request_id": "synthetic-edit",
+          "operations": [
+            {
+              "action": "update",
+              "id": "seg1",
+              "parent_id": null,
+              "index": null,
+              "value": {
+                "text": "replacement"
+              },
+              "entity": "segment"
+            }
+          ]
+        },
+        "fingerprint": "8ef8bd7a5e3316cba8e32715524ee6d5618cc1419c85b1df639d88d29c440d68",
+        "result": {
+          "expected_revision": 0,
+          "schema_version": "1.0",
+          "speakers": [
+            {
+              "id": "s1",
+              "name": "Alice",
+              "color": "#28B8A7"
+            }
+          ],
+          "custom_emotions": [],
+          "segments": [
+            {
+              "id": "seg1",
+              "start_ms": 0,
+              "end_ms": 2000,
+              "speaker_id": "s1",
+              "speaker_ids": [
+                "s1"
+              ],
+              "emotion": null,
+              "speaker_emotions": [],
+              "text": "replacement",
+              "language": null,
+              "localized_texts": [],
+              "status": "draft"
+            }
+          ]
+        }
+      },
+      {
+        "name": "merge",
+        "command": {
+          "expected_revision": 0,
+          "request_id": "synthetic-merge",
+          "operations": [
+            {
+              "action": "split",
+              "id": "seg1",
+              "new_id": "seg2",
+              "at_ms": 1000
+            },
+            {
+              "action": "update",
+              "id": "seg2",
+              "parent_id": null,
+              "index": null,
+              "value": {
+                "text": "second"
+              },
+              "entity": "segment"
+            },
+            {
+              "action": "merge_next",
+              "id": "seg1"
+            }
+          ]
+        },
+        "fingerprint": "6817d4632acffe12ada50c3b9742a7df8b73033129b39c3becd5c4fe8bd4d6d0",
+        "result": {
+          "expected_revision": 0,
+          "schema_version": "1.0",
+          "speakers": [
+            {
+              "id": "s1",
+              "name": "Alice",
+              "color": "#28B8A7"
+            }
+          ],
+          "custom_emotions": [],
+          "segments": [
+            {
+              "id": "seg1",
+              "start_ms": 0,
+              "end_ms": 2000,
+              "speaker_id": "s1",
+              "speaker_ids": [
+                "s1"
+              ],
+              "emotion": null,
+              "speaker_emotions": [],
+              "text": "line one\nsecond",
+              "language": null,
+              "localized_texts": [],
+              "status": "draft"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "srt": "﻿1\n00:00:00,000 --> 00:00:02,000\nAlice：line one\n"
+}
