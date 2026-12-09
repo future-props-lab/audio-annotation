@@ -8,4 +8,4 @@
 | 修改编辑模型、依赖、接口或运行与数据方式 | [业务与运行边界](architecture.md) |
 | 选择验证、生成契约、安装或交付方式 | [验证与交付](delivery.md) |
 
-背景按需查阅：[使用与命令](../../README.md)、[迁移范围](../../docs/migration.md)、[历史决定](../../docs/decisions.md)。历史记录不自动成为有效约束。
+背景按需查阅：[使用与命令](../../README.md)、[迁移范围](../requirements/%E8%BF%9B%E8%A1%8C%E4%B8%AD/migration.md)、[历史决定](../verification/legacy-decisions.md)。历史记录不自动成为有效约束。

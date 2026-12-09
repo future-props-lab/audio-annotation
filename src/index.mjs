@@ -34,20 +34,20 @@ export const inject = ["dshCore"];
 export const name = "dsh-audio-annotation";
 export const Config = Schema.object({
   manageService: Schema.boolean()
-    .default(true)
+    .default(false)
     .description("随插件开关启动和正常停止服务"),
   serviceDirectory: Schema.string().description(
     "独立服务安装目录；留空使用本机安装包登记",
   ),
   endpoint: Schema.string()
-    .default("http://127.0.0.1:9365")
+    .default("http://127.0.0.1:9366")
     .description("独立工坊服务地址"),
   credentialFile: Schema.string().description(
     "应用初始化生成的 plugin.json 路径",
   ),
 });
 export const apply = (ctx, config = {}) => {
-  const endpoint = new URL(config.endpoint || "http://127.0.0.1:9365");
+  const endpoint = new URL(config.endpoint || "http://127.0.0.1:9366");
   if (
     endpoint.protocol !== "http:" ||
     endpoint.hostname !== "127.0.0.1" ||
@@ -70,7 +70,7 @@ export const apply = (ctx, config = {}) => {
             manageService: config.manageService,
             manifest: new URL("./runtime/service.json", import.meta.url),
           });
-    if (config.manageService !== false && !service)
+    if (config.manageService === true && !service)
       throw new Error("自动启停需要 dsh-fpl-core 0.5，请先更新 Core 插件");
     yield async () => {
       if (service?.dispose) await service.dispose();
