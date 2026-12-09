@@ -150,6 +150,7 @@ export function useAudioAnnotationEditorController({
     }
   }, [document, documentQuery.data, projectId, editor]);
 
+  const [failedSaveVersion, setFailedSaveVersion] = useState<{scope: AnnotationEditorState; version: number} | null>(null);
   const save = useMutation({
     mutationFn: async (input: {
       scope: AnnotationEditorState;
@@ -173,6 +174,7 @@ export function useAudioAnnotationEditorController({
         saved,
       );
       editor.saved(saved, savedVersion);
+      setFailedSaveVersion(null);
       setNotice("");
       publishResourceRevision({
         kind: "audio-annotation",
@@ -185,6 +187,7 @@ export function useAudioAnnotationEditorController({
     },
     onError: (error, input) => {
       if (input.scope !== currentEditor.current) return;
+      setFailedSaveVersion({scope: input.scope, version: input.version});
       if (
         error instanceof ApiError &&
         error.problem.code === "revision_conflict"
@@ -217,10 +220,10 @@ export function useAudioAnnotationEditorController({
   ]);
 
   useEffect(() => {
-    if (!dirty || conflict || save.isPending) return;
+    if (!dirty || conflict || save.isPending || (failedSaveVersion?.scope === editor && failedSaveVersion.version === editState.version)) return;
     const timer = window.setTimeout(flushSave, 800);
     return () => window.clearTimeout(timer);
-  }, [conflict, dirty, document, flushSave, save.isPending]);
+  }, [conflict, dirty, document, flushSave, save.isPending, failedSaveVersion, editState.version]);
 
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {

@@ -1,5 +1,5 @@
 import { File, Upload } from "lucide-react";
-import type { AssetImportSource } from "@features/files/useAssetBrowserController";
+type AssetImportSource = "library" | "cross-project";
 
 export function FileEmptyState({
   importSource,

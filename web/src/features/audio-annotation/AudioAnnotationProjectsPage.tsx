@@ -24,7 +24,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { getFiles, uploadManagedFile } from "@features/files";
+import { getFiles, uploadManagedFile } from "@features/files/api";
 import {
   createAudioAnnotationProject,
   deleteAudioAnnotationProject,
