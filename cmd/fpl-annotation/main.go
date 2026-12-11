@@ -16,15 +16,16 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/media"
 	"github.com/future-props-lab/audio-annotation/internal/schema"
 	"github.com/future-props-lab/audio-annotation/internal/storage"
-	"github.com/future-props-lab/fpl-core/apphost"
-	"github.com/future-props-lab/fpl-core/apphost/assetapi"
-	"github.com/future-props-lab/fpl-core/apphost/dispatch"
-	"github.com/future-props-lab/fpl-core/apphost/mediatools"
-	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediatools"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
+	"github.com/future-props-lab/fpl-core/packages/go/embedded"
 )
 
 func definition() apphost.Definition {
-	return apphost.Definition{ApplicationID: "dsh-audio-annotation", Version: "0.6.0-dev", Port: 9365, Initialize: func(ctx context.Context, root string) error {
+	return apphost.Definition{ApplicationID: "dsh-audio-annotation", DisplayName: "录音标注工坊", HomePath: "/apps/audio-annotation", Version: "0.6.0-dev", Port: 9366, Editors: true, Embedded: embedded.Provider{}, Upgrade: schema.Upgrade, Initialize: func(ctx context.Context, root string) error {
 		if err := schema.Initialize(ctx, root); err != nil {
 			return err
 		}
@@ -83,9 +84,11 @@ func definition() apphost.Definition {
 			a, err := assets.Describe(ctx, owner, id)
 			return storage.SourceAudio{ID: a.ID, DisplayName: a.DisplayName, OriginalFilename: a.OriginalFilename, MIMEType: a.MIMEType, ByteSize: a.ByteSize}, err
 		}
+		runtime.Editors.Configure(httpapi.EditorFlush, (storage.StopChecks{Business: db, Files: assetsDB, Rendering: renderDB, References: references, Dispatch: dispatchDB}).Blockers)
 		mux := http.NewServeMux()
 		store := storage.New(db)
 		store.References = references
+		(apphost.ProjectFileBrowser{Projects: store.FileProjects}).Install(mux)
 		annotation := httpapi.Annotation{Store: store, Audio: lookup, Files: assets, Tools: mediatools.Discover(), Staging: filepath.Join(runtime.Root, "staging"), Authority: runtime.Core, Transcription: &httpapi.Transcription{Store: dispatchDB, Core: runtime.Core}}
 		annotation.Install(mux)
 		annotation.InstallGalgamePeer(runtime.Peers)

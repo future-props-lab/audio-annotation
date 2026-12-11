@@ -4,7 +4,7 @@ package media
 import (
 	"context"
 	"database/sql"
-	"github.com/future-props-lab/fpl-core/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 )
 
 type Asset = assets.Asset

@@ -1,3 +1,4 @@
+import { ApplicationEditorSession } from "./ApplicationEditorSession";
 import { useState, useEffect, type ReactNode } from 'react';
 import { AccountAccessProvider } from '@platform/auth/AccountAccess';
 import { SessionContext, type AuthMe } from '@app/StudioSession';
@@ -40,5 +41,5 @@ export function StudioAuthGate({children}: {children:ReactNode}) {
     const response = await fetch('/v1/auth/logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});
     if(!response.ok) throw new Error('退出失败');
     setMe(null);
-  }}}><AccountAccessProvider userId={me.user.id} permissions={me.permission_keys || []}>{children}</AccountAccessProvider></SessionContext.Provider>;
+  }}}><ApplicationEditorSession owner={me.user.id}><AccountAccessProvider userId={me.user.id} permissions={me.permission_keys || []}>{children}</AccountAccessProvider></ApplicationEditorSession></SessionContext.Provider>;
 }

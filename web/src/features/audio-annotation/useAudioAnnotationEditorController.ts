@@ -1,4 +1,5 @@
 import { AnnotationEditorState } from "./model/editorState";
+import { useEditorSave } from "@fpl/core-ui/lifecycle";
 import { annotationSnapshot as snapshot } from "./model/snapshot";
 import {
   useCallback,
@@ -96,6 +97,9 @@ export function useAudioAnnotationEditorController({
   const [statusFilter, setStatusFilter] = useState("all");
   const dirtyRef = useRef(dirty);
   const [conflict, setConflict] = useState(false);
+  const conflictRef = useRef(conflict);
+  conflictRef.current = conflict;
+  const saveFlight = useRef<Promise<unknown> | null>(null);
   const [notice, setNotice] = useState("");
   const [speakerManager, setSpeakerManager] = useState(false);
   const [emotionManager, setEmotionManager] = useState(false);
@@ -191,33 +195,36 @@ export function useAudioAnnotationEditorController({
       if (
         error instanceof ApiError &&
         error.problem.code === "revision_conflict"
-      )
+      ) {
+        conflictRef.current = true;
         setConflict(true);
-      else
+      } else
         setNotice(error instanceof Error ? error.message : "保存失败，请重试");
     },
   });
 
-  const { mutate: submitSave, isPending: saving } = save;
-  const flushSave = useCallback(() => {
-    if (!document || !dirty || conflict || saving) return;
-    submitSave({
-      scope: editor,
-      project: projectId,
-      data: snapshot(document),
-      revision: document.revision,
-      version: editState.version,
-    });
-  }, [
-    conflict,
-    dirty,
-    document,
-    submitSave,
-    saving,
-    editState.version,
-    editor,
-    projectId,
-  ]);
+  const { mutateAsync: submitSave } = save;
+  // Autosave, manual save and close share one drain. A receipt for an older
+  // version advances CAS, then the loop persists any edits made in flight.
+  const drainSave = useCallback(async (signal?: AbortSignal) => {
+    for (;;) {
+      signal?.throwIfAborted();
+      if (currentEditor.current !== editor) throw new Error("标注编辑会话已经切换。");
+      if (saveFlight.current) { await saveFlight.current; continue; }
+      const current = editor.getSnapshot();
+      if (!current.document) throw new Error("标注文档仍在加载，请稍后重试。");
+      if (conflictRef.current) throw new Error("标注存在保存冲突，请先处理冲突。");
+      if (!current.dirty) return;
+      const flight = submitSave({scope: editor, project: projectId,
+        data: snapshot(current.document), revision: current.document.revision,
+        version: current.version});
+      saveFlight.current = flight;
+      try { await flight; }
+      finally { if (saveFlight.current === flight) saveFlight.current = null; }
+    }
+  }, [editor, projectId, submitSave]);
+  const flushSave = useCallback(() => { void drainSave().catch(() => {}); }, [drainSave]);
+  useEditorSave((signal) => drainSave(signal));
 
   useEffect(() => {
     if (!dirty || conflict || save.isPending || (failedSaveVersion?.scope === editor && failedSaveVersion.version === editState.version)) return;
@@ -227,7 +234,7 @@ export function useAudioAnnotationEditorController({
 
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
-      if (!dirty) return;
+      if (!editor.getSnapshot().dirty && !saveFlight.current) return;
       event.preventDefault();
       event.returnValue = "";
     };

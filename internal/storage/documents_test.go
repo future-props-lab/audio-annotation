@@ -13,7 +13,7 @@ import (
 
 	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/audio-annotation/internal/schema"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 func fixture(t *testing.T) (*Store, *sql.DB) {

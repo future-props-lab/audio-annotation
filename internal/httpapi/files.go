@@ -2,7 +2,7 @@ package httpapi
 
 import (
 	"github.com/future-props-lab/audio-annotation/internal/media"
-	"github.com/future-props-lab/fpl-core/apphost/assetapi"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"net/http"
 )
 

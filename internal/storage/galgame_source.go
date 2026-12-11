@@ -4,7 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"github.com/future-props-lab/audio-annotation/internal/document"
-	"github.com/future-props-lab/fpl-kit/fault"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 // GalgameSource is the narrow public read projection, not an internal document

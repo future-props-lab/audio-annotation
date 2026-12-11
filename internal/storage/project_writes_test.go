@@ -10,8 +10,8 @@ import (
 
 	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/audio-annotation/internal/schema"
-	"github.com/future-props-lab/fpl-core/apphost/assets"
-	"github.com/future-props-lab/fpl-core/apphost/retention"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 )
 
 func mutationFixture(t *testing.T) (*Store, *sql.DB, *sql.DB, *assets.Store, LookupAudio) {

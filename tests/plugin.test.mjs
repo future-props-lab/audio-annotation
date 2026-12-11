@@ -143,58 +143,39 @@ test("rejects nonlocal addresses and URLs carrying credentials", () => {
     assert.throws(() => apply({}, { endpoint }), /本机独立服务地址/);
 });
 
-test("managed enable waits for service start; unload stops it and failure never registers", async () => {
-  const events = [],
-    cleanups = [];
-  const service = {
-    async start() {
-      events.push("start");
-    },
-    async stop() {
-      events.push("stop");
-    },
-  };
+test("managed applications start on demand and survive plugin detachment", async () => {
+  const events = [], cleanups = [];
+  let registered;
   const ctx = {
     inject() { return { dispose() {} }; },
     dshCore: {
       manageLocalService(options) {
         assert.equal(options.id, "dsh-audio-annotation");
-        return service;
+        assert.equal(options.nativeGo.executable, "/isolated/app");
+        return {
+          async start() { events.push("start"); throw new Error("isolated start failure"); },
+          async stop() { events.push("stop"); },
+          dispose() { events.push("detach"); },
+        };
       },
-      registerApplication() {
-        events.push("register");
+      registerApplication(app) {
+        events.push("register"); registered = app;
         return () => events.push("unregister");
       },
     },
   };
-  for await (const dispose of apply(ctx, {
-    endpoint: "http://127.0.0.1:9",
-    serviceDirectory: "/isolated/service",
-  }))
-    cleanups.push(dispose);
-  assert.deepEqual(events.slice(0, 2), ["start", "register"]);
-  for (const dispose of cleanups.reverse()) await dispose();
-  assert.equal(events.at(-1), "stop");
-  assert.ok(events.indexOf("unregister") < events.indexOf("stop"));
-  const failed = apply(
-    {
-      dshCore: {
-        manageLocalService() {
-          return {
-            start: async () => {
-              throw new Error("isolated start failure");
-            },
-            stop: async () => {},
-          };
-        },
-        registerApplication() {
-          assert.fail("registered failed service");
-        },
-      },
-    },
-    { endpoint: "http://127.0.0.1:9", serviceDirectory: "/isolated/service" },
-  );
-  await assert.rejects(async () => {
-    for await (const dispose of failed) cleanups.push(dispose);
-  }, /isolated start failure/);
+  try {
+    for await (const dispose of apply(ctx, {
+      endpoint: "http://127.0.0.1:9", manageService: true,
+      goExecutable: "/isolated/app", goDataRoot: "/isolated/data",
+    })) cleanups.push(dispose);
+    assert.deepEqual(events, ["register"]);
+    await assert.rejects(() => registered.tools.find(t => t.name === "list_projects").execute({}, {}), /isolated start failure/);
+    assert.equal(events.at(-1), "start");
+  } finally {
+    for (const dispose of cleanups.reverse()) await dispose();
+  }
+  assert.ok(events.includes("unregister"));
+  assert.equal(events.at(-1), "detach");
+  assert.ok(!events.includes("stop"));
 });

@@ -8,7 +8,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/future-props-lab/fpl-kit/jsonio"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 )
 
 func sameJSON(t *testing.T, a, b []byte) {
