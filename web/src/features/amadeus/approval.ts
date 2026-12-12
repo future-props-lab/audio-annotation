@@ -5,12 +5,17 @@ import {
   type MutableRefObject,
   type SetStateAction,
 } from "react";
-import type { ApprovalDecision } from "@fpl/assistant-runtime";
+import type {
+  ApprovalDecision,
+  ConversationBridge,
+} from "@fpl/assistant-runtime";
 import { fetchApiJson, requestApi } from "@platform/api/client";
-import type { AmadeusPageBridge } from "./PageContext";
 import type { Approval, Detail } from "@fpl/core-ui/assistant-model";
 
-export function useApproval(owner: string, bridge: AmadeusPageBridge) {
+export function useApproval(
+  owner: string,
+  bridge: Pick<ConversationBridge, "publishAmadeusMutation">,
+) {
   const [scriptOutput, setScriptOutput] = useState("");
   const activeActionRef = useRef<{
     conversationId: string;
@@ -32,7 +37,7 @@ export function useApproval(owner: string, bridge: AmadeusPageBridge) {
 
 type ApprovalOptions = ApprovalDecision & {
   owner: string;
-  bridge: AmadeusPageBridge;
+  bridge: Pick<ConversationBridge, "publishAmadeusMutation">;
   activeActionRef: MutableRefObject<{
     conversationId: string;
     actionId: string;

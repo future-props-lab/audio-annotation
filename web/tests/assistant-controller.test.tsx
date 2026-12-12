@@ -2,8 +2,10 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { AmadeusPageContext } from "@features/amadeus/PageContext";
-import { createPageBridge } from "@features/amadeus/pageBridge";
+import {
+  AmadeusPageContext,
+  createPageBridge,
+} from "@features/amadeus/PageContext";
 import { useAmadeusController } from "@features/amadeus/useAmadeusController";
 import { AmadeusWindow } from "@features/amadeus/Window";
 import type { AccountSessionContext } from "@features/accounts";
