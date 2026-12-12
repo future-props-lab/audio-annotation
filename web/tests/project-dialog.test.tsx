@@ -306,47 +306,61 @@ it("validates the size and file kind before uploading or reading a borrowed reco
   expect(port.post).not.toHaveBeenCalled();
 });
 
-it("anchors transcription JSON to the chosen audio, preserving the segments for server validation", async () => {
-  const segments = [
-    { start_ms: 0, end_ms: 90, speaker: "A", text: "短" },
-    { start_ms: 100, end_ms: 750, speaker: "B", text: "长" },
-  ];
-  const imported = parseAudioAnnotationImportFile({
-    kind: "future-props-transcription",
-    schema_version: "1.1",
-    source: {
-      kind: "library",
-      asset_id: "unused",
-      filename: "访谈.wav",
-      mime_type: "audio/wav",
-      byte_size: 12,
-    },
-    recognition: { text: "短长", segments },
-  });
-  await show("A", true, true, imported);
-  expect(title().value).toBe("访谈");
-  expect(host.querySelector('[role="note"]')?.textContent).toContain("1 个");
-  expect(button("导入并打开").disabled).toBe(true);
-  await pick();
-  port.post.mockResolvedValue(result);
-  await act(async () => {
-    button("导入并打开").click();
-  });
-  expect(port.post).toHaveBeenCalledWith(
-    "/v1/audio-annotation/transcription-imports",
-    expect.objectContaining({
-      body: {
-        source_kind: "json",
-        title: "访谈",
-        asset_id: item.id,
-        text: "短长",
-        segments,
+it.each(["1.0", "1.1"])(
+  "anchors transcription JSON %s to the chosen audio and sends only annotation fields",
+  async (version) => {
+    const segments = [
+      { start_ms: 0, end_ms: 90, speaker: "A", text: "短" },
+      { start_ms: 100, end_ms: 750, speaker: "B", text: "长" },
+    ];
+    const original =
+      version === "1.0"
+        ? segments
+        : segments.map((segment) => ({
+            ...segment,
+            translation: "translation",
+            speaker_candidates: ["A", "B"],
+            is_overlap: true,
+          }));
+    const imported = parseAudioAnnotationImportFile({
+      kind: "future-props-transcription",
+      schema_version: version,
+      source: {
+        kind: "library",
+        asset_id: "unused",
+        filename: "访谈.wav",
+        mime_type: "audio/wav",
+        byte_size: 12,
       },
-      headers: { "X-FPL-Operation-ID": expect.any(String) },
-    }),
-  );
-  expect(port.created).toHaveBeenCalledWith(result);
-});
+      recognition: { text: "短长", segments: original },
+    });
+    await show("A", true, true, imported);
+    expect(title().value).toBe("访谈");
+    expect(host.querySelector('[role="note"]')?.textContent).toContain("1 个");
+    expect(button("导入并打开").disabled).toBe(true);
+    await pick();
+    port.post.mockResolvedValue(result);
+    await act(async () => {
+      button("导入并打开").click();
+    });
+    expect(port.post).toHaveBeenCalledWith(
+      "/v1/audio-annotation/transcription-imports",
+      expect.objectContaining({
+        body: {
+          source_kind: "json",
+          title: "访谈",
+          asset_id: item.id,
+          text: "短长",
+          segments,
+        },
+        headers: { "X-FPL-Operation-ID": expect.any(String) },
+      }),
+    );
+    expect(port.created).toHaveBeenCalledWith(result);
+    if (version === "1.1")
+      expect(original[0]).toHaveProperty("is_overlap", true);
+  },
+);
 
 it("validates a project source before opening the dialog and never re-uploads that source", async () => {
   const project = {

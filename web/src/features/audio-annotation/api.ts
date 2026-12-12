@@ -76,21 +76,6 @@ export async function importAudioAnnotationProject(
   );
 }
 
-export async function importAudioAnnotationTranscriptionTask(
-  taskId: string,
-  title?: string,
-) {
-  return unwrap(
-    await api.POST("/v1/audio-annotation/transcription-imports", {
-      body: {
-        source_kind: "task",
-        task_id: taskId,
-        title,
-      },
-    }),
-  );
-}
-
 export async function importAudioAnnotationTranscriptionJson(
   title: string,
   assetId: string,
@@ -106,7 +91,14 @@ export async function importAudioAnnotationTranscriptionJson(
         title,
         asset_id: assetId,
         text,
-        segments,
+        // Recognition exports can include speaker candidates, translations
+        // and overlap metadata. The annotation input is a strict subset.
+        segments: segments.map(({ start_ms, end_ms, speaker, text }) => ({
+          start_ms,
+          end_ms,
+          speaker,
+          text,
+        })),
       },
     }),
   );
