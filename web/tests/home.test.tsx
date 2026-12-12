@@ -1,24 +1,11 @@
 // @vitest-environment jsdom
-import { act, type ReactNode } from "react";
+import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Home from "../src/features/audio-annotation/home/AudioHome";
 import { useAccountId } from "../src/platform/auth/AccountAccess";
 const mock = vi.hoisted(() => ({ list: vi.fn(), create: vi.fn() }));
-vi.mock("@fpl/core-ui", () => ({
-  WorkshopHomeFrame: (p: any) => (
-    <section>
-      <h1>{p.title}</h1>
-      {p.links}
-      <h2>{p.headline}</h2>
-      {p.primaryAction}
-      {p.secondaryAction}
-      {p.mascot}
-      {p.children}
-    </section>
-  ),
-}));
 vi.mock("../src/features/audio-annotation/api", () => ({
   listAudioAnnotationProjects: mock.list,
 }));
