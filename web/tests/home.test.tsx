@@ -25,7 +25,7 @@ vi.mock("../src/features/audio-annotation/api", () => ({
 vi.mock("../src/features/audio-annotation/AudioAnnotationProjectsPage", () => ({
   AudioAnnotationProjectDialog: () => <div role="dialog">选择录音文件</div>,
 }));
-vi.mock("../src/shared/ui/project-library/ProjectCoverPreview", () => ({
+vi.mock("../src/shared/ui/project-library/cards", () => ({
   ProjectCoverPreview: () => <span data-owner={useAccountId()} />,
 }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

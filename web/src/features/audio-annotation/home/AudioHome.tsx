@@ -6,7 +6,7 @@ import { ArrowRight, FolderOpen, Plus, AudioLines } from "lucide-react";
 import { listAudioAnnotationProjects } from "../api";
 import { audioAnnotationQueryKeys } from "../queryKeys";
 import { relativeTime } from "@shared/lib/date";
-import { ProjectCoverPreview } from "@shared/ui/project-library/ProjectCoverPreview";
+import { ProjectCoverPreview } from "@shared/ui/project-library/cards";
 import hero from "./assets/hero.png";
 import { formatDuration } from "../model";
 const ProjectDialog = lazy(() =>
