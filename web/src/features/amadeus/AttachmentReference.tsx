@@ -1,7 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ImageIcon, Play, Video, X } from "lucide-react";
 import { useState } from "react";
-import { useVisibleApiBlobUrl } from "@platform/api/useVisibleApiBlobUrl";
+import { useVisibleApiBlobUrl } from "@platform/api/useApiBlobUrl";
 import { conversationFileUrl } from "./attachmentImport";
 import type { Reference } from "./protocol";
 import { ReferenceChip } from "./ReferenceChip";
