@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { Check } from "lucide-react";
-import { useSelectPopover } from "@shared/ui/useSelectPopover";
+import { useSelectPopover } from "@fpl/controls";
 
 export type AnnotationSelectOption = {
   value: string;

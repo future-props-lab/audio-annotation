@@ -44,7 +44,7 @@ import type {
   AudioAnnotationProject,
 } from "@features/audio-annotation/types";
 import { audioAnnotationQueryKeys } from "@features/audio-annotation/queryKeys";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { ProjectLibraryCard } from "@shared/ui/project-library";
 import "@features/audio-annotation/audio-annotation.css";
 import "./audio-annotation-compact.css";

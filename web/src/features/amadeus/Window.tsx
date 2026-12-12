@@ -29,7 +29,7 @@ import * as Tooltip from "@radix-ui/react-tooltip";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { AccountSessionContext } from "@features/accounts";
 import { fetchApiJson } from "@platform/api/client";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { ConversationHistoryRow } from "./ConversationHistoryRow";
 import { avatarStateLabels, type Reference } from "./protocol";
 import { AttachmentReference } from "./AttachmentReference";

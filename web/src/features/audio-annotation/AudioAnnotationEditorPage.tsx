@@ -6,7 +6,7 @@ import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { AmadeusButton } from "@platform/AmadeusButton";
 import { useEffect, useState } from "react";
-import { CompactPanelTabs } from "@shared/ui/CompactPanelTabs";
+import { CompactPanelTabs, CustomSelect } from "@fpl/controls";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -46,7 +46,6 @@ import {
 } from "@features/audio-annotation/model";
 import type { AudioAnnotationSpeaker } from "@features/audio-annotation/types";
 import { AudioWaveform } from "@features/audio-annotation/AudioWaveform";
-import { CustomSelect } from "@shared/ui/CustomSelect";
 import { AudioAnnotationEditorDialogs } from "./AudioAnnotationEditorDialogs";
 import type { SpeakerImportSource } from "./speakerImportSource";
 import { AudioAnnotationSegmentInspector } from "./AudioAnnotationSegmentInspector";

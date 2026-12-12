@@ -1,7 +1,6 @@
 import { annotationSnapshot as snapshot } from "./model/snapshot";
 import { X } from "lucide-react";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { ConfirmDialog, CustomSelect } from "@fpl/controls";
 import { AudioAnnotationEmotionManager } from "./AudioAnnotationEmotionManager";
 import { AudioAnnotationExportDialog } from "./AudioAnnotationExportDialog";
 import { AudioAnnotationSpeakerManager } from "./AudioAnnotationSpeakerManager";

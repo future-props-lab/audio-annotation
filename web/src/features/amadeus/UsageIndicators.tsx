@@ -1,7 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Activity, CircleGauge, X } from "lucide-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { useSelectPopover } from "@shared/ui/useSelectPopover";
+import { useSelectPopover } from "@fpl/controls";
 import { ActionHint } from "./ActionIcon";
 import { conversationUsage, tokenCount } from "./conversationUsage";
 import type { Run, RunDetail } from "./protocol";

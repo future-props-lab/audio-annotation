@@ -6,7 +6,7 @@ import {
 } from "./attachmentImport";
 import { referenceLimit } from "./elementReferences";
 import type { Conversation, FilePreview, WorkFile } from "./protocol";
-import type { useAmadeusData } from "./useAmadeusData";
+import type { useAmadeusData } from "@fpl/assistant-runtime";
 
 export function useAmadeusAttachments(
   owner: string,

@@ -9,7 +9,7 @@ import {
   Square,
 } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 import { ActionIcon } from "./ActionIcon";
 import type { ChatMessage } from "./protocol";
 import type { MessageActions } from "./useMessageActions";

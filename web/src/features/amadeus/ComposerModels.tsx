@@ -1,6 +1,6 @@
 import { ImageIcon, SlidersHorizontal, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import type { useAmadeusController } from "./useAmadeusController";
 
 type ModelControls = Pick<

@@ -15,7 +15,7 @@ import type {
   AudioAnnotationSegment,
   AudioAnnotationTranscriptionOption,
 } from "@features/audio-annotation/types";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import "@features/audio-annotation/audio-annotation-language.css";
 
 const PRIMARY_VERSION = PRIMARY_DISPLAY_LANGUAGE;

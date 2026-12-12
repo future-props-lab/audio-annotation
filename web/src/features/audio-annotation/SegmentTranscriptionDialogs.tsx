@@ -1,5 +1,5 @@
 import type { SegmentTranscriptionController } from "@features/audio-annotation/segmentTranscription";
-import { ConfirmDialog } from "@shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@fpl/controls";
 
 export function SegmentTranscriptionDialogs({
   controller,

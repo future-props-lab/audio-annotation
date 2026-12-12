@@ -4,7 +4,7 @@ import { GeneratedImageCard } from "./GeneratedImageCard";
 import { MessageActionRow } from "./MessageActions";
 import { messageAnchors, type MessageActions } from "./useMessageActions";
 import { usageFields } from "./conversationUsage";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomSelect } from "@fpl/controls";
 import {
   Brain,
   ChevronRight,

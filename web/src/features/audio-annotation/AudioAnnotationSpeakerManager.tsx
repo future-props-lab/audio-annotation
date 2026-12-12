@@ -9,8 +9,7 @@ import {
 import type { AudioAnnotationSpeaker } from "@features/audio-annotation/types";
 import type { SpeakerImportSource } from "@features/audio-annotation/speakerImportSource";
 import { audioAnnotationQueryKeys } from "@features/audio-annotation/queryKeys";
-import { CustomColorPicker } from "@shared/ui/CustomColorPicker";
-import { CustomSelect } from "@shared/ui/CustomSelect";
+import { CustomColorPicker, CustomSelect } from "@fpl/controls";
 
 const EMPTY_IMPORT_PROJECTS: Awaited<
   ReturnType<SpeakerImportSource["listProjects"]>
