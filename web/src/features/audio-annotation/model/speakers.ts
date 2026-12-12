@@ -182,24 +182,57 @@ export type ImportedAudioAnnotationSpeaker = {
   color?: string | null;
 };
 
+// Fold per character so final sigma and multi-letter forms such as ß
+// compare consistently with document validation, preserving dotless i.
+function importNameKey(name: string) {
+  return Array.from(name.trim(), (c) =>
+    c === "ı" ? c : c.toLowerCase().toUpperCase(),
+  ).join("");
+}
+
+export function planSpeakerImport(
+  speakers: AudioAnnotationSpeaker[],
+  imported: ImportedAudioAnnotationSpeaker[],
+) {
+  const names = new Set(speakers.map((item) => importNameKey(item.name)));
+  const candidates: ImportedAudioAnnotationSpeaker[] = [];
+  let duplicate = 0,
+    invalid = 0;
+  for (const item of imported) {
+    const name = item.name.trim();
+    if (!name || Array.from(name).length > 80) {
+      invalid++;
+      continue;
+    }
+    const key = importNameKey(name);
+    if (names.has(key)) {
+      duplicate++;
+      continue;
+    }
+    names.add(key);
+    candidates.push({ ...item, name });
+  }
+  const additions = candidates.slice(0, Math.max(0, 64 - speakers.length));
+  return {
+    additions,
+    invalid,
+    duplicate,
+    overflow: candidates.length - additions.length,
+  };
+}
+
 export function mergeImportedSpeakers(
   speakers: AudioAnnotationSpeaker[],
   imported: ImportedAudioAnnotationSpeaker[],
   createId: () => string = () => crypto.randomUUID(),
 ): AudioAnnotationSpeaker[] {
   const result = [...speakers];
-  const names = new Set(
-    result.map((speaker) => speaker.name.trim().toLocaleLowerCase("zh-CN")),
-  );
   const ids = new Set(result.map((speaker) => speaker.id));
-
-  for (const item of imported) {
-    if (result.length >= 64) break;
-    const name = item.name.trim();
-    const normalizedName = name.toLocaleLowerCase("zh-CN");
-    if (!name || names.has(normalizedName)) continue;
-
-    let id = item.id.trim() || createId();
+  for (const item of planSpeakerImport(speakers, imported).additions) {
+    const name = item.name;
+    let id = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/.test(item.id.trim())
+      ? item.id.trim()
+      : createId();
     if (ids.has(id)) id = createId();
     while (ids.has(id)) id = createId();
 
@@ -211,7 +244,6 @@ export function mergeImportedSpeakers(
           ? item.color
           : SPEAKER_COLORS[result.length % SPEAKER_COLORS.length]!,
     });
-    names.add(normalizedName);
     ids.add(id);
   }
 

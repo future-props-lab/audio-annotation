@@ -7,6 +7,9 @@ export type SpeakerImportProject = {
 };
 
 export interface SpeakerImportSource {
-  listProjects(): Promise<SpeakerImportProject[]>;
-  listSpeakers(projectId: string): Promise<ImportedAudioAnnotationSpeaker[]>;
+  listProjects(signal?: AbortSignal): Promise<SpeakerImportProject[]>;
+  listSpeakers(
+    projectId: string,
+    signal?: AbortSignal,
+  ): Promise<ImportedAudioAnnotationSpeaker[]>;
 }

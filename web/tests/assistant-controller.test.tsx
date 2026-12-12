@@ -89,7 +89,7 @@ it("retains script output and reconciles an unknown receipt without resubmission
   await show("A");
   io.request.mockResolvedValue(
     new Response(
-      '{"type":"output","text":"local output"}\n{"type":"end","action":{"status":"unknown"}}\n',
+      '{"type":"output","text":"local output"}\n{"type":"end","action":{"id":"script","status":"unknown"}}\n',
     ),
   );
   await act(async () => {
@@ -136,7 +136,9 @@ it("wires the shared approval card to one host script and replaces it with the u
   } as AccountSessionContext;
   const bridge = createPageBridge("A", () => {});
   io.request.mockResolvedValue(
-    new Response('{"type":"end","action":{"status":"unknown"}}\n'),
+    new Response(
+      '{"type":"end","action":{"id":"script","status":"unknown"}}\n',
+    ),
   );
   await act(async () =>
     root.render(
@@ -165,4 +167,81 @@ it("wires the shared approval card to one host script and replaces it with the u
     "不会自动重试",
   );
   expect(approve()).toBeUndefined();
+});
+
+it("keeps script output scoped to the originating conversation without exposing cancellation", async () => {
+  await show("A");
+  io.request.mockResolvedValueOnce(
+    new Response(
+      '{"type":"output","text":"only C"}\n{"type":"end","action":{"id":"script","status":"unknown"}}\n',
+    ),
+  );
+  await act(async () => {
+    await controller.decideApproval("script", true);
+  });
+  expect(controller.scriptOutput).toBe("only C");
+  expect(controller).not.toHaveProperty("cancelApproval");
+  expect(controller).not.toHaveProperty("actionExecution");
+  io.read.mockImplementationOnce(async () => ({
+    conversation: { id: "d", title: "D", revision: 1 },
+    messages: [],
+    actions: [{ id: "script", status: "pending", tool_name: "run_script" }],
+  }));
+  await act(async () => {
+    await controller.open("d");
+  });
+  expect(controller.detail?.conversation.id).toBe("d");
+  expect(controller.scriptOutput).toBe("");
+});
+
+it("uses the text-only limit even when the server calls the file an image", async () => {
+  await show("A");
+  const item = {
+    name: "note.png",
+    kind: "import",
+    bytes: 1024 * 1024 + 1,
+    sha256: "",
+  };
+  await act(async () => {
+    await controller.previewFile(item);
+  });
+  expect(controller.error).toContain("1 MiB");
+  expect(io.request).not.toHaveBeenCalled();
+  io.request.mockResolvedValueOnce(
+    new Response("notes", { headers: { "Content-Type": "image/png" } }),
+  );
+  await act(async () => {
+    await controller.previewFile({ ...item, bytes: 5 });
+  });
+  expect(controller.filePreview, controller.error).toEqual({
+    conversationId: "c",
+    name: "note.png",
+    text: "notes",
+  });
+});
+
+it("ignores retained file controls even after returning to the same conversation", async () => {
+  await show("A");
+  const old = controller;
+  io.read.mockImplementationOnce(async () => ({
+    conversation: { id: "d", title: "D", revision: 1 },
+    messages: [],
+    actions: [],
+  }));
+  await act(async () => {
+    await controller.open("d");
+  });
+  await act(async () => {
+    await controller.open("c");
+  });
+  expect(controller.detail?.conversation.id).toBe("c");
+  const item = { name: "note.txt", kind: "import", bytes: 5, sha256: "" };
+  await act(async () => {
+    await old.showFiles();
+    await old.previewFile(item);
+    await old.downloadFile(item);
+  });
+  expect(io.request).not.toHaveBeenCalled();
+  expect(controller.filesOpen).toBe(false);
+  expect(controller.error).toBe("");
 });

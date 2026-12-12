@@ -1,7 +1,7 @@
 import {
   assistantElementSource,
   useAssistantElements,
-} from "@platform/assistantElements";
+} from "@fpl/assistant-runtime/elements";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { LoadingState } from "@shared/ui/LoadingState";
 import { AmadeusButton } from "@platform/AmadeusButton";

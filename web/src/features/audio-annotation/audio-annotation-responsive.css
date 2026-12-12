@@ -40,20 +40,62 @@
   line-height: 1.5;
 }
 
-.annotation-speaker-import-controls {
+.annotation-cast-import {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.annotation-cast-import .btn {
+  min-height: 38px;
+}
+
+.annotation-cast-import .btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.annotation-cast-source {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.annotation-cast-preview {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
+}
+
+.annotation-cast-preview ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 128px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.annotation-cast-preview li {
+  display: flex;
   align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 12px;
 }
 
-.annotation-speaker-import-controls > .custom-select {
-  min-width: 0;
-}
-
-.annotation-speaker-import-controls > .btn {
-  min-height: 40px;
-  white-space: nowrap;
+.annotation-cast-preview i {
+  flex: 0 0 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
 .annotation-delete-speaker-modal {

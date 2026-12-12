@@ -62,6 +62,7 @@ export function AudioAnnotationEditorDialogs({
   return (
     <>
       <AudioAnnotationSpeakerManager
+        projectId={controller.projectId}
         importSource={speakerImportSource}
         open={speakerManager}
         projectTitle={project.title}
@@ -72,7 +73,8 @@ export function AudioAnnotationEditorDialogs({
         }
         onImport={(imported) => {
           const speakers = mergeImportedSpeakers(document.speakers, imported);
-          applySnapshot({ ...snapshot(document), speakers });
+          if (speakers.length > document.speakers.length)
+            applySnapshot({ ...snapshot(document), speakers });
           return speakers.length - document.speakers.length;
         }}
         onDelete={(speaker) => {
