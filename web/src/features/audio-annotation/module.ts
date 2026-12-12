@@ -1,6 +1,9 @@
-import { AUDIO_ANNOTATION_DEFINITION } from "@features/applications";
+import {
+  AUDIO_ANNOTATION_DEFINITION,
+  type ApplicationDefinition,
+} from "@features/applications";
 import { Mic2 } from "lucide-react";
-import { defineApplicationModule } from "@features/applications";
+import type { WorkshopModule } from "@fpl/navigation";
 
 const definition = {
   definition: AUDIO_ANNOTATION_DEFINITION,
@@ -51,4 +54,5 @@ const definition = {
   },
 } as const;
 
-export const AUDIO_ANNOTATION_MODULE = defineApplicationModule(definition);
+export const AUDIO_ANNOTATION_MODULE =
+  definition satisfies WorkshopModule<ApplicationDefinition>;

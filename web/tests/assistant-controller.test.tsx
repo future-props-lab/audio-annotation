@@ -7,17 +7,19 @@ import {
   createPageBridge,
 } from "@features/amadeus/PageContext";
 import { useAmadeusController } from "@features/amadeus/useAmadeusController";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AmadeusWindow } from "@features/amadeus/Window";
 import type { AccountSessionContext } from "@features/accounts";
 
 const io = vi.hoisted(() => ({ read: vi.fn(), request: vi.fn() }));
-vi.mock("@features/accounts", () => ({ useRuntimeAccess: () => false }));
 vi.mock("@features/amadeus/Avatar", () => ({ AmadeusAvatar: () => null }));
 vi.mock("@features/amadeus/ProjectPicker", () => ({
   ProjectPicker: () => null,
 }));
 vi.mock("@platform/api/client", () => ({
   fetchApiBlob: vi.fn(),
+  api: { GET: async () => ({ local_browser: false }) },
+  unwrap: (value: unknown) => value,
   fetchApiJson: io.read,
   requestApi: io.request,
   ApiError: Error,
@@ -30,6 +32,7 @@ vi.mock("@features/code-agents", () => ({
 vi.mock("@features/applications", () => ({ APPLICATION_DEFINITIONS: [] }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root;
+let cache: QueryClient;
 let host: HTMLDivElement;
 let controller: ReturnType<typeof useAmadeusController>;
 function Host({ owner }: { owner: string }) {
@@ -49,6 +52,7 @@ async function show(owner: string) {
 }
 beforeEach(() => {
   host = document.createElement("div");
+  cache = new QueryClient();
   root = createRoot(host);
   io.request.mockReset();
   io.read.mockReset().mockImplementation(async (path: string) => {
@@ -81,6 +85,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await act(async () => root.unmount());
+  cache.clear();
   sessionStorage.clear();
   localStorage.clear();
 });
@@ -142,9 +147,11 @@ it("wires the shared approval card to one host script and replaces it with the u
   );
   await act(async () =>
     root.render(
-      <AmadeusPageContext.Provider value={bridge}>
-        <AmadeusWindow session={session} />
-      </AmadeusPageContext.Provider>,
+      <QueryClientProvider client={cache}>
+        <AmadeusPageContext.Provider value={bridge}>
+          <AmadeusWindow session={session} />
+        </AmadeusPageContext.Provider>
+      </QueryClientProvider>,
     ),
   );
   const approve = () =>

@@ -1,7 +1,4 @@
-import {
-  LibraryBrowser,
-  readLibraryFile,
-} from "@shared/ui/LibraryAttachmentPicker";
+import { LibraryBrowser } from "@shared/ui/LibraryAttachmentPicker";
 import type { ReactNode } from "react";
 import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
@@ -255,14 +252,16 @@ export function AudioAnnotationProjectDialog({
           picker
           accept="audio/*"
           disabled={create.isPending}
-          onSelect={async (items, signal) => {
+          onSelect={async (items, signal, readFile) => {
             const item = items[0];
             if (!item) return;
             if (item.size > MAX_AUDIO_BYTES)
               throw new Error("录音不能超过 100 MiB");
-            if (item.source === "core")
-              await upload(await readLibraryFile(item, signal), true, signal);
-            else {
+            if (item.source === "core") {
+              const file = await readFile(item);
+              signal.throwIfAborted();
+              await upload(file, true, signal);
+            } else {
               signal.throwIfAborted();
               setSelectedId(item.id);
               if (!title.trim()) setTitle(item.name);

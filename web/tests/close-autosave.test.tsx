@@ -5,8 +5,10 @@ import {QueryClient,QueryClientProvider} from "@tanstack/react-query";
 import {afterEach,beforeEach,expect,it,vi} from "vitest";
 import {useAudioAnnotationEditorController} from "../src/features/audio-annotation/useAudioAnnotationEditorController";
 const mock=vi.hoisted(()=>({save:vi.fn(),close:undefined as undefined|((signal:AbortSignal)=>Promise<unknown>)}));
-vi.mock("@fpl/core-ui/lifecycle",()=>({useEditorSave:(save:any)=>{mock.close=save}}));
-vi.mock("@platform/sync/resourceBroadcast",()=>({publishResourceRevision:vi.fn()}));
+vi.mock("@fpl/core-ui/lifecycle", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@fpl/core-ui/lifecycle")>()),
+  useEditorSave: (save: typeof mock.close) => { mock.close = save; },
+}));
 vi.mock("@features/audio-annotation/segmentTranscription",()=>({useSegmentTranscription:()=>({})}));
 const original={project_id:"fixture",revision:1,updated_at:"2026-12-10",segments:[],speakers:[]};
 vi.mock("@features/audio-annotation/api",()=>({

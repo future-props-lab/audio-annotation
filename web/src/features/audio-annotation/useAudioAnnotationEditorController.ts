@@ -38,7 +38,6 @@ import type {
   AudioAnnotationSpeaker,
 } from "@features/audio-annotation/types";
 import type { AnnotationPlayback as AudioWaveformHandle } from "./playback";
-import { publishResourceRevision } from "@platform/sync/resourceBroadcast";
 import { ApiError } from "@platform/api/client";
 import { useSegmentTranscription } from "@features/audio-annotation/segmentTranscription";
 import { audioAnnotationQueryKeys } from "@features/audio-annotation/queryKeys";
@@ -180,11 +179,6 @@ export function useAudioAnnotationEditorController({
       editor.saved(saved, savedVersion);
       setFailedSaveVersion(null);
       setNotice("");
-      publishResourceRevision({
-        kind: "audio-annotation",
-        id: projectId,
-        revision: saved.revision,
-      });
       void queryClient.invalidateQueries({
         queryKey: audioAnnotationQueryKeys.project(projectId),
       });

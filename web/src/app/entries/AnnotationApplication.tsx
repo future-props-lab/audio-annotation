@@ -1,15 +1,16 @@
 import { WorkshopUtilities } from "@app/layout/StudioGlobalHeader";
 import { lazy } from "react";
-import { useStudioSession } from "@app/StudioSession";
-import { WorkshopShell } from "@app/layout/WorkshopShell";
+import { useStudioSession } from "@app/StudioAuthGate";
+import { WorkshopShell } from "@fpl/core-ui/shell";
+import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
+import "@fpl/core-ui/shell.css";
+import "@app/layout/workshop-shell.css";
 import { galgameSpeakerImportSource } from "@app/integrations/galgameSpeakerImport";
-import { RuntimeAccessProvider } from "@features/accounts";
 import { AmadeusPageProvider } from "@features/amadeus/PageProvider";
 import { AUDIO_ANNOTATION_MODULE as annotation } from "@features/audio-annotation/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { NavigationProtection, useNavigationGuardRegistration } from "@fpl/navigation";
+import { useWorkshopNavigation, NavigationProtection, useNavigationGuardRegistration } from "@fpl/navigation";
 import { ApplicationUpdate } from "./ApplicationUpdate";
-import { useWorkshopNavigation } from "@app/routing/useWorkshopNavigation";
 import { ApplicationPage } from "@app/layout/ApplicationPage";
 
 const Editor = lazy(annotation.pages.editor);
@@ -43,7 +44,7 @@ function AnnotationEditor({
 
 function AnnotationContent() {
   const writable = useAccountPermission("content.write");
-  const { route, go } = useWorkshopNavigation(annotation);
+  const { route, navigate, go } = useWorkshopNavigation(annotation, "/v1/app/core?target=home");
   const open = (id: string) => {
     const path = annotation.pathFor("audio-annotation-editor", id);
     if (path) go(path);
@@ -71,24 +72,27 @@ function AnnotationContent() {
     );
   return (
     <WorkshopShell
+      BrandImage={ResponsiveImage}
       module={annotation}
       page="audio-annotation-projects"
       navigate={() => {}}
-      onBack={() => go("/v1/app/core?target=home")}
+      onBack={() => navigate("apps")}
     >
-      <ApplicationUpdate />
-      {writable ? (
-        <Projects
-          utilities={<WorkshopUtilities />}
-          onOpen={open}
-        />
-      ) : (
-        <ReadOnly
-          utilities={<WorkshopUtilities />}
-          onOpen={open}
-          onBack={() => go(index)}
-        />
-      )}
+      <ApplicationPage>
+        <ApplicationUpdate />
+        {writable ? (
+          <Projects
+            utilities={<WorkshopUtilities />}
+            onOpen={open}
+          />
+        ) : (
+          <ReadOnly
+            utilities={<WorkshopUtilities />}
+            onOpen={open}
+            onBack={() => go(index)}
+          />
+        )}
+      </ApplicationPage>
     </WorkshopShell>
   );
 }
@@ -96,14 +100,12 @@ function AnnotationContent() {
 export default function AnnotationApplication() {
   const session = useStudioSession();
   return (
-    <RuntimeAccessProvider>
-      <AmadeusPageProvider key={session.me.user.id} session={session}>
-        <NavigationProtection>
-          <ApplicationPage>
-            <AnnotationContent />
-          </ApplicationPage>
-        </NavigationProtection>
-      </AmadeusPageProvider>
-    </RuntimeAccessProvider>
+    <AmadeusPageProvider key={session.me.user.id} session={session}>
+      <NavigationProtection>
+        <ApplicationPage>
+          <AnnotationContent />
+        </ApplicationPage>
+      </NavigationProtection>
+    </AmadeusPageProvider>
   );
 }
