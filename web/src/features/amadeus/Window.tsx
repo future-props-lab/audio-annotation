@@ -71,7 +71,7 @@ type WindowProps = {
 export function AmadeusWindow(props: WindowProps) {
   return (
     <Tooltip.Provider delayDuration={260} disableHoverableContent>
-      <AmadeusWindowContent {...props} />
+      <AmadeusWindowContent key={props.session.me.user.id} {...props} />
     </Tooltip.Provider>
   );
 }
@@ -120,7 +120,7 @@ function AmadeusWindowContent({
       : undefined,
   );
   const controller = useAmadeusController(
-    session,
+    session.me.user.id,
     initialConversation,
     standalone,
   );

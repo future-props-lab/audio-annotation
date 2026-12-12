@@ -1,23 +1,42 @@
-import type { Dispatch, MutableRefObject, SetStateAction } from "react";
+import {
+  useRef,
+  useState,
+  type Dispatch,
+  type MutableRefObject,
+  type SetStateAction,
+} from "react";
+import type { ApprovalDecision } from "@fpl/assistant-runtime";
 import { fetchApiJson, requestApi } from "@platform/api/client";
 import type { AmadeusPageBridge } from "./PageContext";
-import type { AccountSessionContext } from "@features/accounts";
-import type { Approval, Context, Detail } from "./protocol";
+import type { Approval, Detail } from "./protocol";
 
-type ApprovalOptions = {
-  allow: boolean;
-  current: Approval | null;
-  contexts: Context[];
-  session: AccountSessionContext;
+export function useApproval(owner: string, bridge: AmadeusPageBridge) {
+  const [scriptOutput, setScriptOutput] = useState("");
+  const activeActionRef = useRef<{
+    conversationId: string;
+    actionId: string;
+  } | null>(null);
+  return {
+    activeActionRef,
+    decide: (decision: ApprovalDecision) =>
+      decideAmadeusApproval({
+        ...decision,
+        owner,
+        bridge,
+        activeActionRef,
+        setScriptOutput,
+      }),
+    controls: () => ({ scriptOutput }),
+  };
+}
+
+type ApprovalOptions = ApprovalDecision & {
+  owner: string;
   bridge: AmadeusPageBridge;
-  isCurrent: () => boolean;
-  signal: AbortSignal;
-  acceptDetail: (detail: Detail) => void;
   activeActionRef: MutableRefObject<{
     conversationId: string;
     actionId: string;
   } | null>;
-  setError: Dispatch<SetStateAction<string>>;
   setScriptOutput: Dispatch<SetStateAction<string>>;
 };
 
@@ -46,11 +65,11 @@ export function approvalTarget(
     : undefined;
 }
 
-export async function decideAmadeusApproval({
+async function decideAmadeusApproval({
   allow,
   current,
   contexts,
-  session,
+  owner,
   bridge,
   isCurrent,
   signal,
@@ -59,7 +78,7 @@ export async function decideAmadeusApproval({
   setError,
   setScriptOutput,
 }: ApprovalOptions) {
-  if (!current || activeActionRef.current) return false;
+  if (activeActionRef.current || !isCurrent() || signal.aborted) return false;
   const conversationId = current.conversationId;
   const target = approvalTarget(current);
   const projectId = target?.projectId;
@@ -70,8 +89,8 @@ export async function decideAmadeusApproval({
       (item) =>
         item.projectId === projectId &&
         item.unsaved &&
-        item.userId === session.me.user.id &&
-        item.accountId === session.me.user.id,
+        item.userId === owner &&
+        item.accountId === owner,
     )
   ) {
     setError("目标项目有未保存的编辑。请先在原窗口保存，再确认这项操作。");
@@ -104,6 +123,8 @@ export async function decideAmadeusApproval({
           approve: allow,
         }),
       });
+    // A decision receipt must not dispatch an action using a replacement session.
+    if (!isCurrent() || signal.aborted) return false;
     if (!allow) return (await reconcile()) === "rejected";
     let outcome: { status: string; result?: Record<string, unknown> };
     if (current.tool_name === "run_script") {
