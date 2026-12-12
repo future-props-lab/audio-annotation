@@ -3,7 +3,7 @@ import {
   readLibraryFile,
 } from "@shared/ui/LibraryAttachmentPicker";
 import type { ReactNode } from "react";
-import { useTransferProgress } from "@platform/api/useTransferProgress";
+import { useTransferProgress } from "@fpl/transfer/react";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { QueryFeedback } from "@shared/ui/QueryFeedback";
 import {

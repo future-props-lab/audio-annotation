@@ -1,6 +1,5 @@
-import { createUploadTransfer } from "@platform/api/transfer";
-import { type TransferOptions } from "@platform/api/transfer";
-import { api, unwrap } from "@platform/api/client";
+import type { TransferOptions } from "@fpl/transfer";
+import { api, createUploadTransfer, unwrap } from "@platform/api/client";
 import type {
   GalgameAssetCategory,
   GalgameAssetOverview,
