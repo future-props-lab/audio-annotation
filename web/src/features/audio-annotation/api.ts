@@ -24,12 +24,39 @@ export async function getAudioAnnotationProject(projectId: string) {
   );
 }
 
+export type ProjectWrite = { operationId: string; signal: AbortSignal };
+
+function projectWrite({ operationId, signal }: ProjectWrite) {
+  return { signal, headers: { "X-FPL-Operation-ID": operationId } };
+}
+
+export async function uploadSourceAudio(
+  file: File,
+  options: ProjectWrite & TransferOptions,
+) {
+  const transfer = createUploadTransfer(options.onProgress);
+  return unwrap(
+    await api.POST("/v1/files", {
+      ...projectWrite(options),
+      fetch: transfer.fetch,
+      body: { upload: file as unknown as string },
+      bodySerializer() {
+        const form = new FormData();
+        form.set("upload", file);
+        return transfer.capture(form);
+      },
+    }),
+  );
+}
+
 export async function createAudioAnnotationProject(
   title: string,
   assetId: string,
+  options: ProjectWrite,
 ) {
   return unwrap(
     await api.POST("/v1/audio-annotation/projects", {
+      ...projectWrite(options),
       body: { title, asset_id: assetId },
     }),
   );
@@ -39,9 +66,11 @@ export async function importAudioAnnotationProject(
   title: string,
   assetId: string,
   document: AnnotationSnapshot,
+  options: ProjectWrite,
 ) {
   return unwrap(
     await api.POST("/v1/audio-annotation/imports", {
+      ...projectWrite(options),
       body: { title, asset_id: assetId, ...document },
     }),
   );
@@ -67,9 +96,11 @@ export async function importAudioAnnotationTranscriptionJson(
   assetId: string,
   text: string,
   segments: PortableTranscriptionSegment[],
+  options: ProjectWrite,
 ) {
   return unwrap(
     await api.POST("/v1/audio-annotation/transcription-imports", {
+      ...projectWrite(options),
       body: {
         source_kind: "json",
         title,

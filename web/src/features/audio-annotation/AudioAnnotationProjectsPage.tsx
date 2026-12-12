@@ -1,39 +1,19 @@
-import { LibraryBrowser } from "@shared/ui/LibraryAttachmentPicker";
 import type { ReactNode } from "react";
-import { useTransferProgress } from "@fpl/transfer/react";
-import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import { QueryFeedback } from "@shared/ui/QueryFeedback";
 import {
   WorkshopAppChrome,
   WorkshopSearch,
 } from "@shared/ui/WorkshopAppChrome";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileJson, Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
-  CheckCircle2,
-  FileJson,
-  FileMusic,
-  Maximize2,
-  Pencil,
-  Plus,
-  Search,
-  Trash2,
-  Upload,
-  X,
-} from "lucide-react";
-import { getFiles, uploadManagedFile } from "@features/files/api";
-import {
-  createAudioAnnotationProject,
   deleteAudioAnnotationProject,
-  importAudioAnnotationProject,
-  importAudioAnnotationTranscriptionJson,
   listAudioAnnotationProjects,
   renameAudioAnnotationProject,
 } from "@features/audio-annotation/api";
 import {
   formatDuration,
-  MAX_AUDIO_BYTES,
-  MIN_SEGMENT_MS,
   parseAudioAnnotationImportFile,
 } from "@features/audio-annotation/model";
 import type {
@@ -42,15 +22,10 @@ import type {
 } from "@features/audio-annotation/types";
 import { audioAnnotationQueryKeys } from "@features/audio-annotation/queryKeys";
 import { ConfirmDialog } from "@fpl/controls";
+import { AudioAnnotationProjectDialog } from "./AudioAnnotationProjectDialog";
 import { ProjectLibraryCard } from "@shared/ui/project-library/cards";
 import "@features/audio-annotation/audio-annotation.css";
 import "./audio-annotation-compact.css";
-
-function bytes(value: number) {
-  return value < 1024 * 1024
-    ? `${(value / 1024).toFixed(1)} KB`
-    : `${(value / 1024 / 1024).toFixed(1)} MB`;
-}
 
 function readTextFile(file: Blob) {
   if (typeof file.text === "function") return file.text();
@@ -60,239 +35,6 @@ function readTextFile(file: Blob) {
     reader.onerror = () => reject(reader.error ?? new Error("文件读取失败"));
     reader.readAsText(file);
   });
-}
-
-function importedTitle(imported: AudioAnnotationImportFile | null) {
-  if (!imported) return "";
-  if (imported.kind === "future-props-audio-annotation")
-    return imported.project.title;
-  return imported.source.filename.replace(/\.[^.]+$/, "") || "录音标注";
-}
-
-export function AudioAnnotationProjectDialog({
-  open,
-  imported,
-  onClose,
-  onCreated,
-}: {
-  open: boolean;
-  imported: AudioAnnotationImportFile | null;
-  onClose: () => void;
-  onCreated: (project: AudioAnnotationProject) => void;
-}) {
-  const { run: runTransfer, progress: activeTransferProgress } =
-    useTransferProgress();
-
-  const fileInput = useRef<HTMLInputElement>(null);
-  const [title, setTitle] = useState(importedTitle(imported));
-  const [selectedId, setSelectedId] = useState(
-    imported?.kind === "future-props-audio-annotation"
-      ? imported.project.source.asset_id
-      : "",
-  );
-  const [query, setQuery] = useState("");
-  const [error, setError] = useState("");
-  const filesQuery = useQuery({
-    queryKey: audioAnnotationQueryKeys.libraryAudio(query),
-    queryFn: () => getFiles({ query, mediaKind: "audio", sort: "updated" }),
-    enabled: open,
-  });
-  const files = filesQuery.data?.items ?? [];
-  const selected = files.find((file) => file.id === selectedId);
-  const shortImportSegmentCount =
-    imported?.kind === "future-props-transcription"
-      ? imported.recognition.segments.filter(
-          (segment) => segment.end_ms - segment.start_ms < MIN_SEGMENT_MS,
-        ).length
-      : 0;
-
-  useEffect(() => {
-    if (!open) return;
-    setTitle(importedTitle(imported));
-    setSelectedId(
-      imported?.kind === "future-props-audio-annotation"
-        ? imported.project.source.asset_id
-        : "",
-    );
-    setQuery("");
-    setError("");
-  }, [imported, open]);
-
-  const create = useMutation({
-    mutationFn: async () => {
-      if (!selectedId) throw new Error("请选择录音文件");
-      const finalTitle = title.trim() || selected?.display_name || "录音标注";
-      if (imported?.kind === "future-props-transcription")
-        return importAudioAnnotationTranscriptionJson(
-          finalTitle,
-          selectedId,
-          imported.recognition.text,
-          imported.recognition.segments,
-        );
-      return imported
-        ? importAudioAnnotationProject(finalTitle, selectedId, {
-            schema_version: "1.0",
-            speakers: imported.speakers,
-            custom_emotions: imported.custom_emotions ?? [],
-            segments: imported.segments,
-          })
-        : createAudioAnnotationProject(finalTitle, selectedId);
-    },
-    onSuccess: onCreated,
-    onError: (caught) =>
-      setError(caught instanceof Error ? caught.message : "任务创建失败"),
-  });
-
-  const upload = async (
-    file?: File,
-    propagate = false,
-    signal?: AbortSignal,
-  ) => {
-    if (!file) return;
-    if (file.size > MAX_AUDIO_BYTES) {
-      setError("录音不能超过 100 MiB");
-      if (propagate) throw new Error("录音不能超过 100 MiB");
-      return;
-    }
-    if (
-      !file.type.startsWith("audio/") &&
-      !/\.(mp3|wav|m4a|ogg)$/i.test(file.name)
-    ) {
-      setError("请选择 MP3、WAV、M4A 或 OGG 录音");
-      if (propagate) throw new Error("请选择 MP3、WAV、M4A 或 OGG 录音");
-      return;
-    }
-    try {
-      const stored = await runTransfer((onProgress) =>
-        uploadManagedFile(file, undefined, undefined, undefined, {
-          onProgress,
-        }),
-      );
-      if (signal?.aborted) return;
-      setSelectedId(stored.id);
-      if (!title.trim()) setTitle(stored.display_name);
-      await filesQuery.refetch();
-      setError("");
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "录音上传失败");
-      if (propagate) throw caught;
-    }
-  };
-
-  if (!open) return null;
-  return (
-    <div className="annotation-modal-backdrop" role="presentation">
-      <TransferFeedback progress={activeTransferProgress} />
-
-      <section
-        className="annotation-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={imported ? "导入标注项目" : "新建标注任务"}
-      >
-        <header>
-          <div>
-            <span className="eyebrow">
-              {imported?.kind === "future-props-transcription"
-                ? "导入识别 JSON"
-                : imported
-                  ? "导入项目 JSON"
-                  : "账号任务"}
-            </span>
-            <h2>{imported ? "选择对应录音" : "新建录音标注"}</h2>
-          </div>
-          <button
-            type="button"
-            className="icon-btn"
-            aria-label="关闭"
-            onClick={onClose}
-          >
-            <X aria-hidden />
-          </button>
-        </header>
-        <label className="annotation-field">
-          <span>任务名称</span>
-          <input
-            value={title}
-            maxLength={120}
-            placeholder="例如：产品访谈 08-18"
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </label>
-        {imported?.kind === "future-props-transcription" ? (
-          <p className="annotation-import-note" role="note">
-            导入时会自动忽略
-            {shortImportSegmentCount ? ` ${shortImportSegmentCount} 个` : ""}
-            短于 {MIN_SEGMENT_MS}{" "}
-            毫秒的识别片段，其余片段的时间和说话人会原样保留。
-          </p>
-        ) : null}
-        <div className="annotation-source-actions">
-          <input
-            ref={fileInput}
-            hidden
-            type="file"
-            accept=".mp3,.wav,.m4a,.ogg,audio/*"
-            aria-label="上传录音文件"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = "";
-              void upload(file);
-            }}
-          />
-          <button
-            type="button"
-            className="btn"
-            onClick={() => fileInput.current?.click()}
-          >
-            <Upload aria-hidden /> 上传新录音
-          </button>
-        </div>
-        <LibraryBrowser
-          picker
-          accept="audio/*"
-          disabled={create.isPending}
-          onSelect={async (items, signal, readFile) => {
-            const item = items[0];
-            if (!item) return;
-            if (item.size > MAX_AUDIO_BYTES)
-              throw new Error("录音不能超过 100 MiB");
-            if (item.source === "core") {
-              const file = await readFile(item);
-              signal.throwIfAborted();
-              await upload(file, true, signal);
-            } else {
-              signal.throwIfAborted();
-              setSelectedId(item.id);
-              if (!title.trim()) setTitle(item.name);
-            }
-          }}
-        />
-        {error ? (
-          <p className="annotation-error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <footer>
-          <button type="button" className="btn" onClick={onClose}>
-            取消
-          </button>
-          <button
-            type="button"
-            className="btn primary"
-            disabled={!selectedId || create.isPending}
-            onClick={() => create.mutate()}
-          >
-            {create.isPending
-              ? "正在创建…"
-              : imported
-                ? "导入并打开"
-                : "创建并打开"}
-          </button>
-        </footer>
-      </section>
-    </div>
-  );
 }
 
 export function AudioAnnotationProjectsPage({
@@ -305,10 +47,16 @@ export function AudioAnnotationProjectsPage({
   const client = useQueryClient();
   const importInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [imported, setImported] = useState<AudioAnnotationImportFile | null>(
-    null,
-  );
+  const [dialog, setDialog] = useState<{
+    id: number;
+    imported: AudioAnnotationImportFile | null;
+  } | null>(null);
+  const importSequence = useRef(0);
+  const newProject = () => {
+    importSequence.current++;
+    setNotice("");
+    setDialog({ id: importSequence.current, imported: null });
+  };
   const [renaming, setRenaming] = useState<AudioAnnotationProject | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleting, setDeleting] = useState<AudioAnnotationProject | null>(null);
@@ -352,14 +100,16 @@ export function AudioAnnotationProjectsPage({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    const sequence = ++importSequence.current;
     try {
       const parsed = parseAudioAnnotationImportFile(
         JSON.parse(await readTextFile(file)),
       );
-      setImported(parsed);
-      setDialogOpen(true);
+      if (sequence !== importSequence.current) return;
+      setDialog({ id: sequence, imported: parsed });
       setNotice("");
     } catch (caught) {
+      if (sequence !== importSequence.current) return;
       setNotice(caught instanceof Error ? caught.message : "项目 JSON 无效");
     }
   };
@@ -406,10 +156,7 @@ export function AudioAnnotationProjectsPage({
               <button
                 type="button"
                 className="workshop-primary"
-                onClick={() => {
-                  setImported(null);
-                  setDialogOpen(true);
-                }}
+                onClick={newProject}
               >
                 <Plus aria-hidden /> 新建任务
               </button>
@@ -503,7 +250,7 @@ export function AudioAnnotationProjectsPage({
           <button
             className="workshop-primary"
             type="button"
-            onClick={() => setDialogOpen(true)}
+            onClick={newProject}
           >
             <Plus aria-hidden />
             新建第一个任务
@@ -512,11 +259,12 @@ export function AudioAnnotationProjectsPage({
       ) : null}
 
       <AudioAnnotationProjectDialog
-        open={dialogOpen}
-        imported={imported}
-        onClose={() => setDialogOpen(false)}
+        key={dialog?.id}
+        open={!!dialog}
+        imported={dialog?.imported ?? null}
+        onClose={() => setDialog(null)}
         onCreated={(project) => {
-          setDialogOpen(false);
+          setDialog(null);
           void invalidate();
           onOpen(project.id);
         }}

@@ -22,7 +22,7 @@ vi.mock("@fpl/core-ui", () => ({
 vi.mock("../src/features/audio-annotation/api", () => ({
   listAudioAnnotationProjects: mock.list,
 }));
-vi.mock("../src/features/audio-annotation/AudioAnnotationProjectsPage", () => ({
+vi.mock("../src/features/audio-annotation/AudioAnnotationProjectDialog", () => ({
   AudioAnnotationProjectDialog: () => <div role="dialog">选择录音文件</div>,
 }));
 vi.mock("../src/shared/ui/project-library/cards", () => ({

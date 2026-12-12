@@ -1,8 +1,6 @@
 export const audioAnnotationQueryKeys = {
   projects: ["audio-annotation-projects"] as const,
   projectList: (query: string) => ["audio-annotation-projects", query] as const,
-  libraryAudio: (query: string) =>
-    ["audio-annotation-library-audio", query] as const,
   project: (projectId: string) =>
     ["audio-annotation-project", projectId] as const,
   document: (projectId: string) =>

@@ -10,7 +10,7 @@ import { ProjectCoverPreview } from "@shared/ui/project-library/cards";
 import hero from "./assets/hero.png";
 import { formatDuration } from "../model";
 const ProjectDialog = lazy(() =>
-  import("../AudioAnnotationProjectsPage").then((m) => ({
+  import("../AudioAnnotationProjectDialog").then((m) => ({
     default: m.AudioAnnotationProjectDialog,
   })),
 );
@@ -18,7 +18,6 @@ const ProjectDialog = lazy(() =>
 function HomeContent({ mascot, account }: CoreHomeProps) {
   const writable = account.permissions.includes("content.write");
   const client = useQueryClient();
-  const [error, setError] = useState("");
   const [dialog, setDialog] = useState(false);
   const projects = useQuery({
     queryKey: audioAnnotationQueryKeys.projectList(""),
@@ -57,7 +56,6 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
             <button
               className="workshop-home-frame__primary"
               onClick={() => {
-                setError("");
                 setDialog(true);
               }}
             >
@@ -78,11 +76,6 @@ function HomeContent({ mascot, account }: CoreHomeProps) {
         illustration={{ src: hero, alt: "录音标注工坊的创作场景插画" }}
         mascot={mascot}
       >
-        {error && !dialog && (
-          <p className="workshop-home-frame__notice" role="alert">
-            {error}
-          </p>
-        )}
         <section
           className="workshop-home-frame__recent"
           aria-labelledby="home-recent-heading"
@@ -202,7 +195,7 @@ export default function AudioHome(props: CoreHomeProps) {
       userId={props.account.id}
       permissions={props.account.permissions}
     >
-      <HomeContent {...props} />
+      <HomeContent key={props.account.id} {...props} />
     </AccountAccessProvider>
   );
 }

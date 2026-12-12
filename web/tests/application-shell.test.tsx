@@ -15,7 +15,7 @@ vi.mock("@features/amadeus/PageProvider", () => ({
 vi.mock("@app/entries/ApplicationUpdate", () => ({
   ApplicationUpdate: () => null,
 }));
-vi.mock("@app/layout/StudioGlobalHeader", () => ({
+vi.mock("@fpl/theme/workshop-utilities", () => ({
   WorkshopUtilities: () => null,
 }));
 vi.mock("@shared/ui/LoadingState", () => ({

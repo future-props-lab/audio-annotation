@@ -48,7 +48,10 @@ export function parseProjectFile(value: unknown): AnnotationProjectFile {
   if (
     candidate.kind !== "future-props-audio-annotation" ||
     candidate.schema_version !== "1.0" ||
-    !candidate.project ||
+    typeof candidate.project?.title !== "string" ||
+    typeof candidate.project.source?.asset_id !== "string" ||
+    typeof candidate.project.source.display_name !== "string" ||
+    typeof candidate.project.source.original_filename !== "string" ||
     !Array.isArray(candidate.speakers) ||
     !Array.isArray(candidate.segments)
   ) {
