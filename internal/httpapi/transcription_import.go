@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 	"path/filepath"
 	"strconv"
@@ -8,10 +9,16 @@ import (
 
 	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
+	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 	"github.com/google/uuid"
 )
+
+type TranscriptionSource interface {
+	TranscriptionSource(context.Context, string, string) (protocol.TranscriptionSource, error)
+	ResourceBytes(context.Context, string, protocol.Resource, int64) ([]byte, error)
+}
 
 func (a Annotation) installTranscriptionImport(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/audio-annotation/transcription-imports", handle(func(w http.ResponseWriter, r *http.Request) error {
@@ -32,14 +39,14 @@ func (a Annotation) installTranscriptionImport(mux *http.ServeMux) {
 		}
 		op := operation(r)
 		if body.Source == "task" {
-			if a.Transcription == nil || a.Transcription.Core == nil || a.Files == nil {
+			if a.TranscriptionImports == nil || a.Files == nil {
 				return fault.New(503, "transcription_source_unavailable", "Core 转录来源尚未连接")
 			}
-			source, err := a.Transcription.Core.TranscriptionSource(r.Context(), p.Token, body.TaskID)
+			source, err := a.TranscriptionImports.TranscriptionSource(r.Context(), p.Token, body.TaskID)
 			if err != nil {
 				return err
 			}
-			original, err := a.Transcription.Core.ResourceBytes(r.Context(), p.Token, source.Resource, 100<<20)
+			original, err := a.TranscriptionImports.ResourceBytes(r.Context(), p.Token, source.Resource, 100<<20)
 			if err != nil {
 				return err
 			}

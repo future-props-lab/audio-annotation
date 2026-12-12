@@ -16,6 +16,7 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/media"
 	"github.com/future-props-lab/audio-annotation/internal/schema"
 	"github.com/future-props-lab/audio-annotation/internal/storage"
+	"github.com/future-props-lab/audio-annotation/internal/transcription"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
@@ -89,7 +90,12 @@ func definition() apphost.Definition {
 		store := storage.New(db)
 		store.References = references
 		(apphost.ProjectFileBrowser{Projects: store.FileProjects}).Install(mux)
-		annotation := httpapi.Annotation{Store: store, Audio: lookup, Files: assets, Tools: mediatools.Discover(), Staging: filepath.Join(runtime.Root, "staging"), Authority: runtime.Core, Transcription: &httpapi.Transcription{Store: dispatchDB, Core: runtime.Core}}
+		annotation := httpapi.Annotation{
+			Store: store, Audio: lookup, Files: assets, Tools: mediatools.Discover(),
+			Staging: filepath.Join(runtime.Root, "staging"), Authority: runtime.Core,
+			Transcription:        &transcription.Service{Store: dispatchDB, Core: runtime.Core},
+			TranscriptionImports: runtime.Core,
+		}
 		annotation.Install(mux)
 		annotation.InstallGalgamePeer(runtime.Peers)
 		(httpapi.Files{Store: assets}).Install(mux)

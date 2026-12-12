@@ -11,6 +11,7 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/audio-annotation/internal/media"
 	"github.com/future-props-lab/audio-annotation/internal/storage"
+	"github.com/future-props-lab/audio-annotation/internal/transcription"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediatools"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
@@ -18,13 +19,14 @@ import (
 )
 
 type Annotation struct {
-	Store         *storage.Store
-	Audio         storage.LookupAudio
-	Files         *media.Store
-	Tools         mediatools.Tools
-	Staging       string
-	Authority     apphost.Authority
-	Transcription *Transcription
+	Store                *storage.Store
+	Audio                storage.LookupAudio
+	Files                *media.Store
+	Tools                mediatools.Tools
+	Staging              string
+	Authority            apphost.Authority
+	Transcription        *transcription.Service
+	TranscriptionImports TranscriptionSource
 }
 
 var timeZero = time.Time{}
