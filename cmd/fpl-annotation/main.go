@@ -20,6 +20,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assetapi"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediarender"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediatools"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/embedded"
@@ -98,9 +99,12 @@ func definition() apphost.Definition {
 		}
 		annotation.Install(mux)
 		annotation.InstallGalgamePeer(runtime.Peers)
-		(httpapi.Files{Store: assets}).Install(mux)
+		(assetapi.Content{Store: assets, Renderer: mediarender.FromEnvironment(os.Getenv)}).Install(mux)
 		(assetapi.Library{Store: assets}).Install(mux)
 		(httpapi.Models{Core: runtime.Core}).Install(mux)
+		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
+			return nil, nil, errors.Join(err, closeApplication())
+		}
 		return mux, closeApplication, nil
 	}}
 }

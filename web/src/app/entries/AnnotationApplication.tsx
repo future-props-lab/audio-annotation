@@ -6,10 +6,11 @@ import { ResponsiveImage } from "@shared/ui/ResponsiveImage";
 import "@fpl/core-ui/shell.css";
 import "@fpl/controls/workshop-shell.css";
 import { galgameSpeakerImportSource } from "@app/integrations/galgameSpeakerImport";
-import { AmadeusPageProvider } from "@features/amadeus/PageProvider";
+import { WorkshopAssistant } from "@fpl/assistant-runtime/workshop-entry";
+import * as assistantLayout from "@features/amadeus/PageProvider";
 import { AUDIO_ANNOTATION_MODULE as annotation } from "@features/audio-annotation/module";
 import { useAccountPermission } from "@platform/auth/AccountAccess";
-import { useWorkshopNavigation, NavigationProtection, useNavigationGuardRegistration } from "@fpl/navigation";
+import { useWorkshopNavigation, useNavigationGuardRegistration } from "@fpl/navigation";
 import { ApplicationUpdate } from "./ApplicationUpdate";
 import { ApplicationPage } from "@app/layout/ApplicationPage";
 
@@ -44,31 +45,26 @@ function AnnotationEditor({
 
 function AnnotationContent() {
   const writable = useAccountPermission("content.write");
-  const { route, navigate, go } = useWorkshopNavigation(annotation, "/v1/app/core?target=home");
+  const { route, navigate, go } = useWorkshopNavigation(annotation);
   const open = (id: string) => {
     const path = annotation.pathFor("audio-annotation-editor", id);
     if (path) go(path);
   };
   if (route?.page === "audio-annotation-editor" && route.projectId)
-    return (
-      <>
-        <ApplicationUpdate />
-        {writable ? (
-          <AnnotationEditor
-            key={route.projectId}
-            projectId={route.projectId}
-            onBack={() => go(index)}
-          />
-        ) : (
-          <ReadOnly
-            key={route.projectId}
-            utilities={<WorkshopUtilities />}
-            projectId={route.projectId}
-            onOpen={open}
-            onBack={() => go(index)}
-          />
-        )}
-      </>
+    return writable ? (
+      <AnnotationEditor
+        key={route.projectId}
+        projectId={route.projectId}
+        onBack={() => go(index)}
+      />
+    ) : (
+      <ReadOnly
+        key={route.projectId}
+        utilities={<WorkshopUtilities />}
+        projectId={route.projectId}
+        onOpen={open}
+        onBack={() => go(index)}
+      />
     );
   return (
     <WorkshopShell
@@ -79,7 +75,6 @@ function AnnotationContent() {
       onBack={() => navigate("apps")}
     >
       <ApplicationPage>
-        <ApplicationUpdate />
         {writable ? (
           <Projects
             utilities={<WorkshopUtilities />}
@@ -100,12 +95,14 @@ function AnnotationContent() {
 export default function AnnotationApplication() {
   const session = useStudioSession();
   return (
-    <AmadeusPageProvider key={session.me.user.id} session={session}>
-      <NavigationProtection>
-        <ApplicationPage>
-          <AnnotationContent />
-        </ApplicationPage>
-      </NavigationProtection>
-    </AmadeusPageProvider>
+    <WorkshopAssistant
+      layout={assistantLayout}
+      session={session}
+      update={<ApplicationUpdate />}
+    >
+      <ApplicationPage>
+        <AnnotationContent />
+      </ApplicationPage>
+    </WorkshopAssistant>
   );
 }
