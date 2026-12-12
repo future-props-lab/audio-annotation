@@ -1,3 +1,4 @@
 packages: []
+pnpmfile: ../.runtime/core-source/packages/js/pnpmfile.cjs
 allowBuilds:
   esbuild@0.28.2: true
