@@ -2,7 +2,7 @@ import { createAmadeusController } from "@fpl/assistant-runtime";
 import { ApiError, fetchApiJson, requestApi } from "@platform/api/client";
 import { getAgents } from "@features/code-agents";
 import { selectedProjectContexts } from "./projectScope";
-import { mergeReferences } from "./elementReferences";
+import { mergeReferences } from "@fpl/core-ui/assistant-model";
 import { useAmadeusBridge } from "./PageContext";
 import { approvalTarget, useApproval } from "./approval";
 import { useAmadeusAttachments } from "./useAmadeusAttachments";

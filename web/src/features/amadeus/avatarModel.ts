@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from "fflate";
 import { AMADEUS_PACKAGE_URL } from "@shared/live2d/bundled";
 import type { CharacterDocument } from "@fpl/live2d-pose";
-import type { AvatarState } from "./protocol";
+import type { AssistantAvatarState as AvatarState } from "@fpl/core-ui/assistant-ui";
 
 export const avatarStates: AvatarState[] = [
   "idle",

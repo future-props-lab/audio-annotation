@@ -16,7 +16,17 @@ import {
   viewCamera,
 } from "@fpl/live2d-pose";
 import { boundPose, loadCharacterModel } from "./avatarModel";
-import { avatarStateLabels, type AvatarState } from "./protocol";
+import type { AssistantAvatarState as AvatarState } from "@fpl/core-ui/assistant-ui";
+
+const avatarStateLabels: Record<AvatarState, string> = {
+  idle: "待命",
+  listening: "聆听中",
+  thinking: "思考中",
+  tool: "执行中",
+  success: "已完成",
+  error: "需要关注",
+  paused: "已暂停",
+};
 
 type Playback = {
   state: AvatarState;

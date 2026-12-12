@@ -17,8 +17,8 @@ import type { AccountSessionContext } from "@features/accounts";
 import { AmadeusPageContext } from "./PageContext";
 import { createPageBridge } from "./pageBridge";
 import { AmadeusSourceHost } from "./SourceHost";
-import { SplitResizeHandle } from "./SplitResizeHandle";
-import "./sidebar.css";
+import { SplitResizeHandle } from "@fpl/core-ui/assistant-ui";
+import "@fpl/core-ui/assistant-styles/sidebar.css";
 
 const Assistant = lazy(() =>
   import("./Window").then((module) => ({ default: module.AmadeusWindow })),

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchApiJson, requestApi } from "@platform/api/client";
+import { importConversationFile } from "./attachmentImport";
 import {
   conversationFileUrl,
-  importConversationFile,
-} from "./attachmentImport";
-import { referenceLimit } from "./elementReferences";
-import type { Conversation, FilePreview, WorkFile } from "./protocol";
+  referenceLimit,
+  type Conversation,
+  type FilePreview,
+  type WorkFile,
+} from "@fpl/core-ui/assistant-model";
 import type { useAmadeusData } from "@fpl/assistant-runtime";
 
 export function useAmadeusAttachments(

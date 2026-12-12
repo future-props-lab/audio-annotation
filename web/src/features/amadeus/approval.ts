@@ -8,7 +8,7 @@ import {
 import type { ApprovalDecision } from "@fpl/assistant-runtime";
 import { fetchApiJson, requestApi } from "@platform/api/client";
 import type { AmadeusPageBridge } from "./PageContext";
-import type { Approval, Detail } from "./protocol";
+import type { Approval, Detail } from "@fpl/core-ui/assistant-model";
 
 export function useApproval(owner: string, bridge: AmadeusPageBridge) {
   const [scriptOutput, setScriptOutput] = useState("");

@@ -5,9 +5,17 @@ import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { AmadeusPageContext } from "@features/amadeus/PageContext";
 import { createPageBridge } from "@features/amadeus/pageBridge";
 import { useAmadeusController } from "@features/amadeus/useAmadeusController";
+import { AmadeusWindow } from "@features/amadeus/Window";
+import type { AccountSessionContext } from "@features/accounts";
 
 const io = vi.hoisted(() => ({ read: vi.fn(), request: vi.fn() }));
+vi.mock("@features/accounts", () => ({ useRuntimeAccess: () => false }));
+vi.mock("@features/amadeus/Avatar", () => ({ AmadeusAvatar: () => null }));
+vi.mock("@features/amadeus/ProjectPicker", () => ({
+  ProjectPicker: () => null,
+}));
 vi.mock("@platform/api/client", () => ({
+  fetchApiBlob: vi.fn(),
   fetchApiJson: io.read,
   requestApi: io.request,
   ApiError: Error,
@@ -20,6 +28,7 @@ vi.mock("@features/code-agents", () => ({
 vi.mock("@features/applications", () => ({ APPLICATION_DEFINITIONS: [] }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 let root: Root;
+let host: HTMLDivElement;
 let controller: ReturnType<typeof useAmadeusController>;
 function Host({ owner }: { owner: string }) {
   controller = useAmadeusController(owner);
@@ -37,7 +46,8 @@ async function show(owner: string) {
   expect(controller.detail?.conversation.id).toBe("c");
 }
 beforeEach(() => {
-  root = createRoot(document.createElement("div"));
+  host = document.createElement("div");
+  root = createRoot(host);
   io.request.mockReset();
   io.read.mockReset().mockImplementation(async (path: string) => {
     const conversation = {
@@ -116,4 +126,41 @@ it("never starts an approved script after the account changes while waiting for 
   });
   expect(io.request).not.toHaveBeenCalled();
   expect(controller.scriptOutput).toBe("");
+});
+
+it("wires the shared approval card to one host script and replaces it with the unknown receipt", async () => {
+  const session = {
+    me: { user: { id: "A" }, permission_keys: ["content.write"] },
+  } as AccountSessionContext;
+  const bridge = createPageBridge("A", () => {});
+  io.request.mockResolvedValue(
+    new Response('{"type":"end","action":{"status":"unknown"}}\n'),
+  );
+  await act(async () =>
+    root.render(
+      <AmadeusPageContext.Provider value={bridge}>
+        <AmadeusWindow session={session} />
+      </AmadeusPageContext.Provider>,
+    ),
+  );
+  const approve = () =>
+    Array.from(host.querySelectorAll("button")).find(
+      (button) => button.textContent === "批准并执行",
+    );
+  expect(host.textContent).toContain("待批准 · 未执行");
+  await act(async () => {
+    approve()!.click();
+    approve()!.click();
+  });
+  expect(io.request).toHaveBeenCalledTimes(1);
+  expect(
+    io.read.mock.calls
+      .filter(([, init]) => init?.method === "POST")
+      .map(([path]) => path),
+  ).toEqual(["/v1/amadeus/conversations/c/actions/script/decision"]);
+  expect(host.textContent).toContain("结果待核实");
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+    "不会自动重试",
+  );
+  expect(approve()).toBeUndefined();
 });
