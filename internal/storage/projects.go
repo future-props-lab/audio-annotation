@@ -15,6 +15,7 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/textutil"
 )
 
@@ -179,24 +180,37 @@ func (s *Store) Projects(ctx context.Context, owner, search string, lookup Looku
 	}
 	return result, nil
 }
-func (s *Store) Rename(ctx context.Context, owner, id, title string, expected int64, lookup LookupAudio) (Project, error) {
+func (s *Store) Rename(ctx context.Context, owner, id, title string, expected int64, lookup LookupAudio, refresh func(context.Context) error) (Project, error) {
 	if expected < 0 || utf8.RuneCountInString(title) > 120 || textutil.Trim(title) == "" {
 		return Project{}, fault.New(422, "validation", "任务名称或修订版本无效")
 	}
-	if _, err := duration(ctx, s.db, owner, id); err != nil {
-		return Project{}, err
+	if refresh == nil {
+		return Project{}, fault.New(503, "core_identity_unavailable", "任务重命名缺少当前授权")
 	}
-	r, err := s.db.ExecContext(ctx, "UPDATE audio_annotation_projects SET title=?,revision=revision+1,updated_at=? WHERE owner_user_id=? AND id=? AND revision=?", textutil.Trim(title), s.clock(), owner, id, expected)
-	if err != nil {
-		return Project{}, err
-	}
-	n, err := r.RowsAffected()
+	var n int64
+	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if err := refresh(ctx); err != nil {
+			return err
+		}
+		r, err := tx.ExecContext(ctx, "UPDATE audio_annotation_projects SET title=?,revision=revision+1,updated_at=? WHERE owner_user_id=? AND id=? AND revision=?", textutil.Trim(title), s.clock(), owner, id, expected)
+		if err != nil {
+			return err
+		}
+		n, err = r.RowsAffected()
+		if err != nil {
+			return err
+		}
+		return refresh(ctx)
+	})
 	if err != nil {
 		return Project{}, err
 	}
 	current, err := s.Project(ctx, owner, id, lookup)
 	if err != nil {
 		return current, err
+	}
+	if err := refresh(ctx); err != nil {
+		return Project{}, err
 	}
 	if n != 1 {
 		return current, conflict(expected, current.Revision, current)

@@ -24,7 +24,6 @@ type Annotation struct {
 	Files                *media.Store
 	Tools                mediatools.Tools
 	Staging              string
-	Authority            apphost.Authority
 	Transcription        *transcription.Service
 	TranscriptionImports TranscriptionSource
 }
@@ -101,7 +100,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 		if body.Expected == nil {
 			return fault.New(422, "validation_error", "需要任务修订版本")
 		}
-		v, err := a.Store.Rename(r.Context(), p.OwnerID, r.PathValue("project"), body.Title, *body.Expected, a.Audio)
+		v, err := a.Store.Rename(r.Context(), p.OwnerID, r.PathValue("project"), body.Title, *body.Expected, a.Audio, p.Refresh)
 		if err != nil {
 			return err
 		}
@@ -129,7 +128,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		v, err := a.Store.PutDocument(r.Context(), p.OwnerID, r.PathValue("project"), body)
+		v, err := a.Store.PutDocument(r.Context(), p.OwnerID, r.PathValue("project"), body, p.Refresh)
 		if err != nil {
 			return err
 		}
@@ -145,7 +144,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		v, err := a.Store.EditDocument(r.Context(), p.OwnerID, r.PathValue("project"), body)
+		v, err := a.Store.EditDocument(r.Context(), p.OwnerID, r.PathValue("project"), body, p.Refresh)
 		if err != nil {
 			return err
 		}
@@ -179,7 +178,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 		if body.Expected == nil {
 			return fault.New(422, "validation_error", "需要波形修订版本")
 		}
-		v, err := a.Store.PutWaveform(r.Context(), p.OwnerID, r.PathValue("project"), *body.Expected, body.Waveform)
+		v, err := a.Store.PutWaveform(r.Context(), p.OwnerID, r.PathValue("project"), *body.Expected, body.Waveform, p.Refresh)
 		if err != nil {
 			return err
 		}

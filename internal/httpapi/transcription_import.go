@@ -37,7 +37,11 @@ func (a Annotation) installTranscriptionImport(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		op := operation(r)
+		op, err := projectOperation(w, r)
+		if err != nil {
+			return err
+		}
+
 		if body.Source == "task" {
 			if a.TranscriptionImports == nil || a.Files == nil {
 				return fault.New(503, "transcription_source_unavailable", "Core 转录来源尚未连接")
@@ -50,7 +54,7 @@ func (a Annotation) installTranscriptionImport(mux *http.ServeMux) {
 			if err != nil {
 				return err
 			}
-			if err := a.refresh(r, p); err != nil {
+			if err := p.Refresh(r.Context()); err != nil {
 				return err
 			}
 			asset, err := a.Files.UploadLibrary(r.Context(), p.OwnerID, assets.Upload{RequestID: uuid.NewSHA1(uuid.NameSpaceURL, []byte("annotation-task-original\x00"+op+"\x00"+source.TaskID)).String(), Filename: source.Resource.Name, MIME: source.Resource.MIMEType, Data: original, MaxBytes: 100 << 20})

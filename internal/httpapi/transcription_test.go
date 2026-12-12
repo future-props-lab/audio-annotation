@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -15,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/future-props-lab/audio-annotation/internal/media"
@@ -24,6 +26,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/dispatch"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediatools"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/core-client"
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
@@ -104,13 +107,19 @@ func (c *recognitionCore) CancelTask(context.Context, string, string) (protocol.
 }
 
 type refreshAuthority struct {
+	checks, changeSessionAt int
+	blocked                 atomic.Bool
 	authority
 	core *recognitionCore
 }
 
-func (a refreshAuthority) Introspect(ctx context.Context, token string) (client.Session, error) {
+func (a *refreshAuthority) Introspect(ctx context.Context, token string) (client.Session, error) {
 	s, err := a.authority.Introspect(ctx, token)
-	if a.core.revoked {
+	a.checks++
+	if a.checks == a.changeSessionAt {
+		s.ID = "other-session"
+	}
+	if a.blocked.Load() || a.core.revoked {
 		s.Account.Active = false
 	}
 	return s, err
@@ -135,6 +144,8 @@ func sampleWAV() []byte {
 }
 
 type transcriptionRig struct {
+	auth         *refreshAuthority
+	db           *sql.DB
 	root, source string
 	core         *recognitionCore
 	service      *transcription.Service
@@ -209,14 +220,19 @@ func newTranscriptionRig(t *testing.T) *transcriptionRig {
 		t.Fatal(err)
 	}
 	core := &recognitionCore{}
-	h := &transcriptionRig{root: root, source: source, core: core, service: &transcription.Service{Core: core}}
+	h := &transcriptionRig{db: db, auth: &refreshAuthority{core: core}, root: root, source: source, core: core, service: &transcription.Service{Core: core}}
 	h.reopen(t)
 	t.Cleanup(func() { h.service.Store.Close() })
 	api := http.NewServeMux()
-	(Annotation{Store: storage.New(db), Audio: func(context.Context, string, string) (storage.SourceAudio, error) {
+	store := storage.New(db)
+	store.References, err = retention.New(db, files, "annotation_reference_mutations", "annotation")
+	if err != nil {
+		t.Fatal(err)
+	}
+	(Annotation{Store: store, Audio: func(context.Context, string, string) (storage.SourceAudio, error) {
 		return storage.SourceAudio{ID: "audio", DisplayName: "Audio", OriginalFilename: "test.wav", MIMEType: "audio/wav", ByteSize: int64(len(audio))}, nil
-	}, Files: files, Staging: root, Tools: mediatools.Discover(), Authority: refreshAuthority{core: core}, Transcription: h.service}).Install(api)
-	host, err := apphost.New(apphost.Config{Origin: "http://127.0.0.1:9365", CoreOrigin: "http://127.0.0.1:19310", Core: authority{}, SessionSecret: []byte(strings.Repeat("s", 32)), OwnerAliases: map[string]string{"canonical-owner": "legacy-owner"}})
+	}, Files: files, Staging: root, Tools: mediatools.Discover(), Transcription: h.service}).Install(api)
+	host, err := apphost.New(apphost.Config{Origin: "http://127.0.0.1:9365", CoreOrigin: "http://127.0.0.1:19310", Core: h.auth, SessionSecret: []byte(strings.Repeat("s", 32)), OwnerAliases: map[string]string{"canonical-owner": "legacy-owner"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,10 +257,15 @@ func newTranscriptionRig(t *testing.T) *transcriptionRig {
 	return h
 }
 func (h *transcriptionRig) post(ctx context.Context, path, op, kind string, body io.Reader) *httptest.ResponseRecorder {
-	r := httptest.NewRequestWithContext(ctx, "POST", "http://127.0.0.1:9365"+path, body)
+	return h.request(ctx, "POST", path, kind, body, op)
+}
+func (h *transcriptionRig) request(ctx context.Context, method, path, kind string, body io.Reader, ops ...string) *httptest.ResponseRecorder {
+	r := httptest.NewRequestWithContext(ctx, method, "http://127.0.0.1:9365"+path, body)
 	r.Header.Set("Origin", "http://127.0.0.1:9365")
 	r.Header.Set("X-CSRF-Token", h.csrf)
-	r.Header.Set("X-FPL-Operation-ID", op)
+	for _, op := range ops {
+		r.Header.Add("X-FPL-Operation-ID", op)
+	}
 	r.Header.Set("Content-Type", kind)
 	for _, cookie := range h.cookies {
 		r.AddCookie(cookie)

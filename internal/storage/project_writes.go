@@ -6,15 +6,12 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"regexp"
-	"time"
 	"unicode/utf8"
 
 	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
-	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/sqlite"
@@ -24,6 +21,10 @@ import (
 
 var operationID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 
+// ValidProjectOperation preserves the annotation provider's narrower identifier
+// alphabet before an import uploads an original or reserves a receipt.
+func ValidProjectOperation(id string) bool { return operationID.MatchString(id) }
+
 func operationFingerprint(value any) (string, error) {
 	raw, err := jsonio.PythonJSON(value)
 	if err != nil {
@@ -32,33 +33,34 @@ func operationFingerprint(value any) (string, error) {
 	sum := sha256.Sum256(raw)
 	return hex.EncodeToString(sum[:]), nil
 }
-func receipt(ctx context.Context, q query, owner, kind, id, request, fingerprint string) (json.RawMessage, bool, error) {
-	return operations.Lookup(ctx, q, operations.Scope{Owner: owner, Kind: kind, Resource: id, Request: request, Fingerprint: fingerprint})
-}
-func (s *Store) reserveOperation(ctx context.Context, owner, kind, id, request, fingerprint string) error {
-	return operations.Reserve(ctx, s.db, operations.Scope{Owner: owner, Kind: kind, Resource: id, Request: request, Fingerprint: fingerprint})
-}
-func recordOperation(ctx context.Context, tx *sql.Tx, owner, kind, id, request, fingerprint string, result any, _ string) error {
-	return operations.Record(ctx, tx, operations.Scope{Owner: owner, Kind: kind, Resource: id, Request: request, Fingerprint: fingerprint}, result)
-}
-func (s *Store) recoverRollback(p retention.Prepared, err error) {
-	var unknown *sqlite.CommitError
-	if errors.As(err, &unknown) {
-		return
+
+func readCreation(ctx context.Context, q operations.Query, scope operations.Scope) (Project, bool, error) {
+	raw, found, err := operations.Lookup(ctx, q, scope)
+	if err != nil || !found {
+		return Project{}, found, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if s.References.AbortAfterRollback(ctx, p) == nil {
-		_ = s.References.Deliver(ctx, p.Owner, p.RequestID)
+	var saved Project
+	if json.Unmarshal(raw, &saved) != nil || saved.ID != scope.Resource {
+		return Project{}, false, fault.New(503, "invalid_creation_receipt", "录音标注创建回执不匹配")
 	}
+	// Older deletion paths left the full creation response behind.
+	var exists int
+	err = q.QueryRowContext(ctx, "SELECT 1 FROM audio_annotation_projects WHERE owner_user_id=? AND id=?", scope.Owner, saved.ID).Scan(&exists)
+	if err == sql.ErrNoRows {
+		return Project{}, false, fault.New(410, "operation_result_erased", "此录音标注任务已删除")
+	}
+	if err != nil {
+		return Project{}, false, err
+	}
+	return saved, true, nil
 }
 
-func (s *Store) CreateProject(ctx context.Context, owner, operation, title string, audio SourceAudio, length int64, content document.Content) (Project, error) {
+func (s *Store) CreateProject(ctx context.Context, owner, operation, title string, audio SourceAudio, length int64, content document.Content, refresh func(context.Context) error) (Project, error) {
 	var result Project
 	if s.References == nil {
 		return result, fault.New(503, "retention_unavailable", "素材引用协调器未连接")
 	}
-	if !operationID.MatchString(operation) || owner == "" || utf8.RuneCountInString(title) > 120 || textutil.Trim(title) == "" || audio.ID == "" || audio.ByteSize <= 0 {
+	if !ValidProjectOperation(operation) || owner == "" || utf8.RuneCountInString(title) > 120 || textutil.Trim(title) == "" || audio.ID == "" || audio.ByteSize <= 0 {
 		return result, fault.New(422, "validation_error", "任务名称、来源音频或操作编号无效")
 	}
 	title = textutil.Trim(title)
@@ -74,30 +76,36 @@ func (s *Store) CreateProject(ctx context.Context, owner, operation, title strin
 	if err != nil {
 		return result, err
 	}
-	read := func(q query) (bool, error) {
-		raw, exists, err := receipt(ctx, q, owner, "annotation-create", id, operation, fingerprint)
-		if err != nil || !exists {
-			return exists, err
-		}
-		err = json.Unmarshal(raw, &result)
-		return true, err
-	}
-	if exists, err := read(s.db); err != nil || exists {
-		return result, err
-	}
-	if err := s.reserveOperation(ctx, owner, "annotation-create", id, operation, fingerprint); err != nil {
-		return result, err
-	}
-	p, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: "annotation-create-" + operation, Kind: "project", ResourceID: id, Expected: -1, Assets: []string{audio.ID}})
+	scope := operations.Scope{Owner: owner, Kind: "annotation-create", Resource: id, Request: operation, Fingerprint: fingerprint}
+	unlock, err := s.projectWrites.Lock(ctx, scope.Owner, scope.Resource)
 	if err != nil {
-		if exists, replayErr := read(s.db); exists || replayErr != nil {
-			return result, replayErr
-		}
-		s.recoverRollback(p, err)
 		return result, err
+	}
+	defer unlock()
+	read := operations.AuthorizedReplay(ctx, scope, refresh, readCreation)
+	if saved, found, err := read(s.db); err != nil || found {
+		return saved, err
+	}
+	if err := refresh(ctx); err != nil {
+		return result, err
+	}
+	if err := operations.Reserve(ctx, s.db, scope); err != nil {
+		return result, err
+	}
+	p, err := s.References.PrepareAttempt(ctx, owner, assets.ReferenceChange{RequestID: "annotation-create-" + operation, Kind: "project", ResourceID: id, Expected: -1, Assets: []string{audio.ID}})
+	if err != nil {
+		if saved, found, replayErr := read(s.db); found || replayErr != nil {
+			return saved, replayErr
+		}
+		s.References.AbortOnError(err, p)
+		return Project{}, err
 	}
 	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
-		if exists, err := read(tx); err != nil || exists {
+		if saved, found, err := read(tx); err != nil || found {
+			result = saved
+			return err
+		}
+		if err := refresh(ctx); err != nil {
 			return err
 		}
 		now := s.clock()
@@ -117,13 +125,13 @@ func (s *Store) CreateProject(ctx context.Context, owner, operation, title strin
 		if err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, "INSERT INTO audio_annotation_projects(id,owner_user_id,asset_id,title,duration_ms,revision,created_at,updated_at) VALUES(?,?,?,?,?,0,?,?)", id, owner, audio.ID, title, length, now, now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, "INSERT INTO audio_annotation_projects(id,owner_user_id,asset_id,title,duration_ms,revision,created_at,updated_at) VALUES(?,?,?,?,?,0,?,?)", id, owner, audio.ID, title, length, now, now)); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, "INSERT INTO audio_annotation_documents(project_id,schema_version,speakers,custom_emotions,segments,revision,updated_at) VALUES(?,?,?,?,?,0,?)", id, content.Schema, string(speakers), string(emotions), string(segments), now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, "INSERT INTO audio_annotation_documents(project_id,schema_version,speakers,custom_emotions,segments,revision,updated_at) VALUES(?,?,?,?,?,0,?)", id, content.Schema, string(speakers), string(emotions), string(segments), now)); err != nil {
 			return err
 		}
-		if _, err := tx.ExecContext(ctx, "INSERT INTO audio_annotation_waveforms(project_id,duration_ms,peaks,revision,updated_at) VALUES(?,?,'[]',0,?)", id, length, now); err != nil {
+		if err := operations.RequireProjectInsert(tx.ExecContext(ctx, "INSERT INTO audio_annotation_waveforms(project_id,duration_ms,peaks,revision,updated_at) VALUES(?,?,'[]',0,?)", id, length, now)); err != nil {
 			return err
 		}
 		if err := s.References.Record(ctx, tx, p, 0, false); err != nil {
@@ -140,36 +148,45 @@ func (s *Store) CreateProject(ctx context.Context, owner, operation, title strin
 			}
 		}
 		result = Project{ID: id, Title: title, AssetID: audio.ID, AssetDisplayName: audio.DisplayName, OriginalFilename: audio.OriginalFilename, MIMEType: audio.MIMEType, ByteSize: audio.ByteSize, Duration: length, SegmentCount: len(content.Segments), ReviewedCount: reviewed, CreatedAt: updated, UpdatedAt: updated, Preview: card}
-		return recordOperation(ctx, tx, owner, "annotation-create", id, operation, fingerprint, result, now)
+		if err := operations.Record(ctx, tx, scope, result); err != nil {
+			return err
+		}
+		return refresh(ctx)
 	})
 	if err != nil {
-		s.recoverRollback(p, err)
-		return result, err
+		s.References.AbortOnError(err, p)
+		return Project{}, err
 	}
 	if err := s.References.Deliver(ctx, owner, p.RequestID); err != nil {
 		return result, fault.New(503, "retention_unconfirmed", "任务已保存，素材引用回执仍待核对；请查询原操作，勿重复创建")
 	}
 	return result, nil
 }
-func (s *Store) DeleteProject(ctx context.Context, owner, id string, expected int64, operation string, lookup LookupAudio) error {
+func (s *Store) DeleteProject(ctx context.Context, owner, id string, expected int64, operation string, lookup LookupAudio, refresh func(context.Context) error) error {
 	if s.References == nil {
 		return fault.New(503, "retention_unavailable", "素材引用协调器未连接")
 	}
-	if expected < 0 || !operationID.MatchString(operation) {
+	if expected < 0 || !ValidProjectOperation(operation) {
 		return fault.New(422, "validation_error", "删除版本或操作编号无效")
 	}
 	fingerprint, err := operationFingerprint(map[string]any{"project_id": id, "expected_revision": expected})
 	if err != nil {
 		return err
 	}
-	read := func(q query) (bool, error) {
-		_, exists, err := receipt(ctx, q, owner, "annotation-delete", id, operation, fingerprint)
-		return exists, err
-	}
-	if exists, err := read(s.db); err != nil || exists {
+	scope := operations.Scope{Owner: owner, Kind: "annotation-delete", Resource: id, Request: operation, Fingerprint: fingerprint}
+	unlock, err := s.projectWrites.Lock(ctx, scope.Owner, scope.Resource)
+	if err != nil {
 		return err
 	}
-	if err := s.reserveOperation(ctx, owner, "annotation-delete", id, operation, fingerprint); err != nil {
+	defer unlock()
+	read := operations.AuthorizedReplay(ctx, scope, refresh, operations.Lookup)
+	if _, exists, err := read(s.db); err != nil || exists {
+		return err
+	}
+	if err := refresh(ctx); err != nil {
+		return err
+	}
+	if err := operations.Reserve(ctx, s.db, scope); err != nil {
 		return err
 	}
 	current, err := s.Project(ctx, owner, id, lookup)
@@ -177,18 +194,24 @@ func (s *Store) DeleteProject(ctx context.Context, owner, id string, expected in
 		return err
 	}
 	if current.Revision != expected {
+		if err := refresh(ctx); err != nil {
+			return err
+		}
 		return conflict(expected, current.Revision, current)
 	}
-	p, err := s.References.Prepare(ctx, owner, assets.ReferenceChange{RequestID: "annotation-delete-" + operation, Kind: "project", ResourceID: id, Expected: expected, Assets: []string{}})
+	p, err := s.References.PrepareAttempt(ctx, owner, assets.ReferenceChange{RequestID: "annotation-delete-" + operation, Kind: "project", ResourceID: id, Expected: expected, Assets: []string{}})
 	if err != nil {
-		if exists, replayErr := read(s.db); exists || replayErr != nil {
+		if _, exists, replayErr := read(s.db); exists || replayErr != nil {
 			return replayErr
 		}
-		s.recoverRollback(p, err)
+		s.References.AbortOnError(err, p)
 		return err
 	}
 	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
-		if exists, err := read(tx); err != nil || exists {
+		if _, exists, err := read(tx); err != nil || exists {
+			return err
+		}
+		if err := refresh(ctx); err != nil {
 			return err
 		}
 		r, err := tx.ExecContext(ctx, "DELETE FROM audio_annotation_projects WHERE owner_user_id=? AND id=? AND revision=?", owner, id, expected)
@@ -202,16 +225,22 @@ func (s *Store) DeleteProject(ctx context.Context, owner, id string, expected in
 		if n != 1 {
 			return fault.New(409, "revision_conflict", "任务已更新，请刷新后重新删除")
 		}
-		if _, err := tx.ExecContext(ctx, "DELETE FROM project_operation_receipts WHERE owner_user_id=? AND resource_kind='annotation' AND resource_id=?", owner, id); err != nil {
+		if err := operations.EraseResource(ctx, tx, owner, "annotation-create", id, ""); err != nil {
+			return err
+		}
+		if err := operations.EraseResource(ctx, tx, owner, "annotation", id, ""); err != nil {
 			return err
 		}
 		if err := s.References.Record(ctx, tx, p, expected+1, true); err != nil {
 			return err
 		}
-		return recordOperation(ctx, tx, owner, "annotation-delete", id, operation, fingerprint, map[string]bool{"deleted": true}, s.clock())
+		if err := operations.Record(ctx, tx, scope, map[string]bool{"deleted": true}); err != nil {
+			return err
+		}
+		return refresh(ctx)
 	})
 	if err != nil {
-		s.recoverRollback(p, err)
+		s.References.AbortOnError(err, p)
 		return err
 	}
 	if err := s.References.Deliver(ctx, owner, p.RequestID); err != nil {

@@ -93,7 +93,7 @@ func definition() apphost.Definition {
 		(apphost.ProjectFileBrowser{Projects: store.FileProjects}).Install(mux)
 		annotation := httpapi.Annotation{
 			Store: store, Audio: lookup, Files: assets, Tools: mediatools.Discover(),
-			Staging: filepath.Join(runtime.Root, "staging"), Authority: runtime.Core,
+			Staging:              filepath.Join(runtime.Root, "staging"),
 			Transcription:        &transcription.Service{Store: dispatchDB, Core: runtime.Core},
 			TranscriptionImports: runtime.Core,
 		}

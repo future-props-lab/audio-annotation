@@ -3,6 +3,8 @@ package storage
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"sync"
@@ -12,6 +14,7 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/schema"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/assets"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
+	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 )
 
 func mutationFixture(t *testing.T) (*Store, *sql.DB, *sql.DB, *assets.Store, LookupAudio) {
@@ -75,7 +78,7 @@ func TestCreateProjectConcurrentReplayAndOriginalPreservation(t *testing.T) {
 	ids := make(chan string, 16)
 	for range 16 {
 		wg.Go(func() {
-			p, err := s.CreateProject(ctx, "owner", "once", "Synthetic", audio, 1000, document.Content{})
+			p, err := s.CreateProject(ctx, "owner", "once", "Synthetic", audio, 1000, document.Content{}, allowProjectMutation)
 			if err != nil {
 				t.Error(err)
 				return
@@ -95,19 +98,19 @@ func TestCreateProjectConcurrentReplayAndOriginalPreservation(t *testing.T) {
 	if number(t, db, "SELECT count(*) FROM audio_annotation_projects") != 1 || number(t, db, "SELECT count(*) FROM annotation_reference_mutations WHERE state='delivered'") != 1 || number(t, files, "SELECT count(*) FROM asset_reference_pins") != 1 {
 		t.Fatal("creation was not atomically retained")
 	}
-	if _, err := s.CreateProject(ctx, "owner", "once", "Different", audio, 1000, document.Content{}); err == nil {
+	if _, err := s.CreateProject(ctx, "owner", "once", "Different", audio, 1000, document.Content{}, allowProjectMutation); err == nil {
 		t.Fatal("same operation reused for changed title")
 	}
-	if err := s.DeleteProject(ctx, "other-owner", id, 0, "delete", lookup); err == nil {
+	if err := s.DeleteProject(ctx, "other-owner", id, 0, "delete", lookup, allowProjectMutation); err == nil {
 		t.Fatal("cross-owner project deletion")
 	}
-	if err := s.DeleteProject(ctx, "owner", id, 1, "stale-delete", lookup); err == nil {
+	if err := s.DeleteProject(ctx, "owner", id, 1, "stale-delete", lookup, allowProjectMutation); err == nil {
 		t.Fatal("stale project deletion")
 	}
-	if err := s.DeleteProject(ctx, "owner", id, 0, "delete", lookup); err != nil {
+	if err := s.DeleteProject(ctx, "owner", id, 0, "delete", lookup, allowProjectMutation); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.DeleteProject(ctx, "owner", id, 0, "delete", lookup); err != nil {
+	if err := s.DeleteProject(ctx, "owner", id, 0, "delete", lookup, allowProjectMutation); err != nil {
 		t.Fatal("lost deletion response did not replay", err)
 	}
 	if number(t, db, "SELECT count(*) FROM audio_annotation_projects") != 0 || number(t, db, "SELECT count(*) FROM audio_annotation_documents") != 0 || number(t, files, "SELECT count(*) FROM asset_reference_pins") != 0 {
@@ -129,10 +132,134 @@ func TestFailedCreationRollsBackBusinessAndReleasesOnlyProvenPreparation(t *test
 	if _, err := db.Exec(`CREATE TRIGGER reject_project BEFORE INSERT ON audio_annotation_projects BEGIN SELECT RAISE(ABORT,'synthetic creation rejection'); END;`); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.CreateProject(ctx, "owner", "failed", "Synthetic", audio, 1000, document.Content{}); err == nil {
+	if _, err := s.CreateProject(ctx, "owner", "failed", "Synthetic", audio, 1000, document.Content{}, allowProjectMutation); err == nil {
 		t.Fatal("rejected project creation accepted")
 	}
 	if number(t, db, "SELECT count(*) FROM audio_annotation_projects") != 0 || number(t, files, "SELECT count(*) FROM asset_prepared_pins") != 0 || number(t, files, "SELECT count(*) FROM visual_assets") != 1 {
 		t.Fatal("rollback lost business/asset protection")
+	}
+}
+
+func TestCreateRequiresAllRowsAndCanRetryAnAbortedAttempt(t *testing.T) {
+	for _, table := range []string{"audio_annotation_projects", "audio_annotation_documents", "audio_annotation_waveforms"} {
+		t.Run(table, func(t *testing.T) {
+			s, db, files, _, lookup := mutationFixture(t)
+			ctx := t.Context()
+			audio, err := lookup(ctx, "owner", "audio")
+			if err != nil {
+				t.Fatal(err)
+			}
+			create := func() (Project, error) {
+				return s.CreateProject(ctx, "owner", "once", "Synthetic", audio, 1000, document.Content{}, allowProjectMutation)
+			}
+			if _, err := db.Exec("CREATE TRIGGER ignore_create BEFORE INSERT ON " + table + " BEGIN SELECT RAISE(IGNORE); END"); err != nil {
+				t.Fatal(err)
+			}
+			p, err := create()
+			var problem *fault.Error
+			if !errors.As(err, &problem) || problem.Status != 503 || p.ID != "" {
+				t.Errorf("ignored insert: %s %v", p.ID, err)
+			}
+			if number(t, db, "SELECT count(*) FROM audio_annotation_projects") != 0 || number(t, files, "SELECT count(*) FROM asset_prepared_pins") != 0 || number(t, files, "SELECT count(*) FROM asset_reference_pins") != 0 {
+				t.Error("partial project/reference rows")
+			}
+			if _, err := db.Exec("DROP TRIGGER ignore_create"); err != nil {
+				t.Fatal(err)
+			}
+			if p, err = create(); err != nil || p.ID == "" || number(t, files, "SELECT count(*) FROM asset_reference_pins") != 1 {
+				t.Fatal("retry", err)
+			}
+		})
+	}
+}
+
+func TestDeletedAndDamagedProjectReceipts(t *testing.T) {
+	s, db, _, _, lookup := mutationFixture(t)
+	ctx := t.Context()
+	audio, err := lookup(ctx, "owner", "audio")
+	if err != nil {
+		t.Fatal(err)
+	}
+	create := func(op string) (Project, error) {
+		return s.CreateProject(ctx, "owner", op, "Synthetic", audio, 1000, document.Content{}, allowProjectMutation)
+	}
+	saved, err := create("once")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(saved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteProject(ctx, "owner", saved.ID, 0, "remove", lookup, allowProjectMutation); err != nil {
+		t.Fatal(err)
+	}
+	check := func(op string, status int) {
+		t.Helper()
+		p, err := create(op)
+		var problem *fault.Error
+		if !errors.As(err, &problem) || problem.Status != status || p.ID != "" {
+			t.Errorf("expected %d got %v, ID %s", status, err, p.ID)
+		}
+	}
+	check("once", 410)
+	if number(t, db, "SELECT count(*) FROM temp.fpl_session_operation_results WHERE kind='annotation-create'") != 0 {
+		t.Fatal("creation body retained after deletion")
+	}
+	// Earlier releases kept the original result when a task was deleted.
+	if _, err := db.Exec("UPDATE project_operation_receipts SET result=? WHERE resource_kind='annotation-create' AND request_id='once'", string(raw)); err != nil {
+		t.Fatal(err)
+	}
+	check("once", 410)
+	if _, err := create("corrupt"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec("UPDATE project_operation_receipts SET result=? WHERE resource_kind='annotation-create' AND request_id='corrupt'", string(raw)); err != nil {
+		t.Fatal(err)
+	}
+	check("corrupt", 503)
+}
+
+func allowProjectMutation(context.Context) error { return nil }
+
+func TestProjectWriteAuthorizationAndOwnerIsolation(t *testing.T) {
+	s, db, files, _, lookup := mutationFixture(t)
+	ctx := t.Context()
+	audio, err := lookup(ctx, "owner", "audio")
+	if err != nil {
+		t.Fatal(err)
+	}
+	create := func(owner string, check func(context.Context) error) (Project, error) {
+		return s.CreateProject(ctx, owner, "once", "Synthetic", audio, 1000, document.Content{}, check)
+	}
+	if _, err := create("owner", nil); err == nil || number(t, db, "SELECT count(*) FROM project_operation_receipts") != 0 {
+		t.Fatal("reserved without authorization")
+	}
+	deny := fault.New(401, "unauthorized", "synthetic")
+	checks := 0
+	if p, err := create("owner", func(context.Context) error {
+		checks++
+		if checks == 3 {
+			return deny
+		}
+		return nil
+	}); !errors.Is(err, deny) || p.ID != "" {
+		t.Fatal("commit after revocation", err)
+	}
+	if number(t, db, "SELECT count(*) FROM audio_annotation_projects") != 0 || number(t, files, "SELECT count(*) FROM asset_prepared_pins") != 0 {
+		t.Fatal("incomplete rollback")
+	}
+	saved, err := create("owner", allowProjectMutation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other, err := create("other", allowProjectMutation); err == nil || other.ID != "" {
+		t.Fatal("foreign project or receipt disclosed")
+	}
+	if again, err := create("owner", allowProjectMutation); err != nil || again.ID != saved.ID {
+		t.Fatal("owner receipt lost", err)
+	}
+	if number(t, files, "SELECT count(*) FROM asset_reference_pins") != 1 || number(t, db, "SELECT count(*) FROM audio_annotation_projects") != 1 {
+		t.Fatal("unexpected project or pin count")
 	}
 }

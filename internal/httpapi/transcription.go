@@ -12,15 +12,19 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
+	"github.com/google/uuid"
 )
 
 // Both routes recheck authority after their potentially long audio read.
 func (a Annotation) recognize(w http.ResponseWriter, r *http.Request, p apphost.Principal, input transcription.Input, audio []byte) error {
-	check := func() error { return a.refresh(r, p) }
+	check := func() error { return p.Refresh(r.Context()) }
 	if err := check(); err != nil {
 		return err
 	}
-	op := operation(r)
+	op := r.Header.Get("X-FPL-Operation-ID")
+	if op == "" {
+		op = uuid.NewString()
+	}
 	w.Header().Set("X-FPL-Operation-ID", op)
 	result, err := a.Transcription.Execute(r.Context(), transcription.Session{OwnerID: p.OwnerID, Token: p.Token, Revalidate: check}, op, input, audio)
 	if err != nil {

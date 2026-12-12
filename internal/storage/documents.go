@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/future-props-lab/audio-annotation/internal/document"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
@@ -18,12 +19,15 @@ import (
 )
 
 type Store struct {
-	db         *sql.DB
-	now        func() time.Time
-	References *retention.Source
+	db            *sql.DB
+	now           func() time.Time
+	References    *retention.Source
+	projectWrites operations.ProjectWrites
 }
 
-func New(db *sql.DB) *Store { return &Store{db: db, now: time.Now} }
+func New(db *sql.DB) *Store {
+	return &Store{db: db, now: time.Now}
+}
 
 type query interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
@@ -91,6 +95,40 @@ func (s *Store) Document(ctx context.Context, owner, id string) (document.Snapsh
 	v, _, err := readDocument(ctx, s.db, owner, id)
 	return v, err
 }
+
+// Recheck after taking the SQLite write connection and before committing or
+// exposing any snapshot (including a replay or the current side of a conflict).
+func (s *Store) editTransaction(ctx context.Context, refresh func(context.Context) error, edit func(*sql.Tx) error) error {
+	if refresh == nil {
+		return fault.New(503, "core_identity_unavailable", "标注写入缺少当前账号授权")
+	}
+	return sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+		if err := refresh(ctx); err != nil {
+			return err
+		}
+		err := edit(tx)
+		if denied := refresh(ctx); denied != nil {
+			return denied
+		}
+		return err
+	})
+}
+
+// These companion writes are not revision checks. A missing row must roll
+// back the content mutation and must not be reported as a stale document.
+func requireEditRow(result sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return fault.New(503, "annotation_write_unconfirmed", "标注内容未能完整保存")
+	}
+	return nil
+}
 func writeDocument(ctx context.Context, tx *sql.Tx, owner, id string, expected int64, content document.Content, now string) (document.Snapshot, error) {
 	speakers, err := json.Marshal(content.Speakers)
 	if err != nil {
@@ -119,18 +157,18 @@ func writeDocument(ctx context.Context, tx *sql.Tx, owner, id string, expected i
 		}
 		return current, conflict(expected, current.Revision, current)
 	}
-	if _, err := tx.ExecContext(ctx, "UPDATE audio_annotation_projects SET updated_at=? WHERE id=? AND owner_user_id=?", now, id, owner); err != nil {
+	if err := requireEditRow(tx.ExecContext(ctx, "UPDATE audio_annotation_projects SET updated_at=? WHERE id=? AND owner_user_id=?", now, id, owner)); err != nil {
 		return document.Snapshot{}, err
 	}
 	v, _, err := readDocument(ctx, tx, owner, id)
 	return v, err
 }
-func (s *Store) PutDocument(ctx context.Context, owner, id string, body document.Put) (document.Snapshot, error) {
+func (s *Store) PutDocument(ctx context.Context, owner, id string, body document.Put, refresh func(context.Context) error) (document.Snapshot, error) {
 	var result document.Snapshot
 	if body.Expected == nil || *body.Expected < 0 {
 		return result, fault.New(422, "validation", "需要文档修订版本")
 	}
-	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.editTransaction(ctx, refresh, func(tx *sql.Tx) error {
 		length, err := duration(ctx, tx, owner, id)
 		if err != nil {
 			return err
@@ -141,9 +179,12 @@ func (s *Store) PutDocument(ctx context.Context, owner, id string, body document
 		result, err = writeDocument(ctx, tx, owner, id, *body.Expected, body.Content, s.clock())
 		return err
 	})
-	return result, err
+	if err != nil {
+		return document.Snapshot{}, err
+	}
+	return result, nil
 }
-func (s *Store) EditDocument(ctx context.Context, owner, id string, body document.Batch) (document.Snapshot, error) {
+func (s *Store) EditDocument(ctx context.Context, owner, id string, body document.Batch, refresh func(context.Context) error) (document.Snapshot, error) {
 	var result document.Snapshot
 	if body.Expected == nil || *body.Expected < 0 || body.RequestID == "" || len(body.RequestID) > 64 {
 		return result, fault.New(422, "validation", "需要文档版本和操作请求编号")
@@ -154,20 +195,20 @@ func (s *Store) EditDocument(ctx context.Context, owner, id string, body documen
 	}
 	sum := sha256.Sum256(canonical)
 	fingerprint := hex.EncodeToString(sum[:])
-	err = sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err = s.editTransaction(ctx, refresh, func(tx *sql.Tx) error {
 		if _, err := duration(ctx, tx, owner, id); err != nil {
 			return err
 		}
-		var prior, raw string
-		err := tx.QueryRowContext(ctx, "SELECT fingerprint,result FROM project_operation_receipts WHERE owner_user_id=? AND resource_kind='annotation' AND resource_id=? AND request_id=?", owner, id, body.RequestID).Scan(&prior, &raw)
-		if err == nil {
-			if prior != fingerprint {
-				return fault.New(409, "idempotency_conflict", "同一 request_id 不能用于不同操作")
-			}
-			return json.Unmarshal([]byte(raw), &result)
-		}
-		if err != sql.ErrNoRows {
+		scope := operations.Scope{Owner: owner, Kind: "annotation", Resource: id, Request: body.RequestID, Fingerprint: fingerprint}
+		raw, found, err := operations.Lookup(ctx, tx, scope)
+		if err != nil {
 			return err
+		}
+		if found {
+			if json.Unmarshal(raw, &result) != nil || result.ProjectID != id || result.Revision != *body.Expected+1 {
+				return fault.New(503, "invalid_edit_receipt", "标注操作回执不匹配")
+			}
+			return nil
 		}
 		current, length, err := readDocument(ctx, tx, owner, id)
 		if err != nil {
@@ -189,10 +230,13 @@ func (s *Store) EditDocument(ctx context.Context, owner, id string, body documen
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, "INSERT INTO project_operation_receipts(owner_user_id,resource_kind,resource_id,request_id,fingerprint,result,created_at) VALUES(?,'annotation',?,?,?,?,?)", owner, id, body.RequestID, fingerprint, string(encoded), now)
-		return err
+		// Keep the existing durable JSON representation for annotation edits.
+		return requireEditRow(tx.ExecContext(ctx, "INSERT INTO project_operation_receipts(owner_user_id,resource_kind,resource_id,request_id,fingerprint,result,created_at) VALUES(?,'annotation',?,?,?,?,?)", owner, id, body.RequestID, fingerprint, string(encoded), now))
 	})
-	return result, err
+	if err != nil {
+		return document.Snapshot{}, err
+	}
+	return result, nil
 }
 
 type Waveform struct {
@@ -229,7 +273,7 @@ func (s *Store) Waveform(ctx context.Context, owner, id string) (Waveform, error
 	v, _, err := readWaveform(ctx, s.db, owner, id)
 	return v, err
 }
-func (s *Store) PutWaveform(ctx context.Context, owner, id string, expected int64, body document.Waveform) (Waveform, error) {
+func (s *Store) PutWaveform(ctx context.Context, owner, id string, expected int64, body document.Waveform, refresh func(context.Context) error) (Waveform, error) {
 	var result Waveform
 	if expected < 0 {
 		return result, fault.New(422, "validation", "波形修订版本无效")
@@ -237,7 +281,7 @@ func (s *Store) PutWaveform(ctx context.Context, owner, id string, expected int6
 	if err := body.Validate(); err != nil {
 		return result, err
 	}
-	err := sqlite.Transaction(ctx, s.db, func(tx *sql.Tx) error {
+	err := s.editTransaction(ctx, refresh, func(tx *sql.Tx) error {
 		length, err := duration(ctx, tx, owner, id)
 		if err != nil {
 			return err
@@ -267,5 +311,8 @@ func (s *Store) PutWaveform(ctx context.Context, owner, id string, expected int6
 		result = current
 		return nil
 	})
-	return result, err
+	if err != nil {
+		return Waveform{}, err
+	}
+	return result, nil
 }
