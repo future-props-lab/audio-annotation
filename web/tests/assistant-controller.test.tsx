@@ -18,8 +18,6 @@ vi.mock("@features/amadeus/ProjectPicker", () => ({
 }));
 vi.mock("@platform/api/client", () => ({
   fetchApiBlob: vi.fn(),
-  api: { GET: async () => ({ local_browser: false }) },
-  unwrap: (value: unknown) => value,
   fetchApiJson: io.read,
   requestApi: io.request,
   ApiError: Error,
