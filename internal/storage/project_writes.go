@@ -215,15 +215,8 @@ func (s *Store) DeleteProject(ctx context.Context, owner, id string, expected in
 			return err
 		}
 		r, err := tx.ExecContext(ctx, "DELETE FROM audio_annotation_projects WHERE owner_user_id=? AND id=? AND revision=?", owner, id, expected)
-		if err != nil {
+		if err := sqlite.RequireOne(r, err, fault.New(409, "revision_conflict", "任务已更新，请刷新后重新删除")); err != nil {
 			return err
-		}
-		n, err := r.RowsAffected()
-		if err != nil {
-			return err
-		}
-		if n != 1 {
-			return fault.New(409, "revision_conflict", "任务已更新，请刷新后重新删除")
 		}
 		if err := operations.EraseResource(ctx, tx, owner, "annotation-create", id, ""); err != nil {
 			return err

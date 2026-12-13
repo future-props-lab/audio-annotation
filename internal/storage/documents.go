@@ -117,18 +117,9 @@ func (s *Store) editTransaction(ctx context.Context, refresh func(context.Contex
 // These companion writes are not revision checks. A missing row must roll
 // back the content mutation and must not be reported as a stale document.
 func requireEditRow(result sql.Result, err error) error {
-	if err != nil {
-		return err
-	}
-	n, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if n != 1 {
-		return fault.New(503, "annotation_write_unconfirmed", "标注内容未能完整保存")
-	}
-	return nil
+	return sqlite.RequireOne(result, err, fault.New(503, "annotation_write_unconfirmed", "标注内容未能完整保存"))
 }
+
 func writeDocument(ctx context.Context, tx *sql.Tx, owner, id string, expected int64, content document.Content, now string) (document.Snapshot, error) {
 	speakers, err := json.Marshal(content.Speakers)
 	if err != nil {
