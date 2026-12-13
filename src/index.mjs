@@ -1,5 +1,6 @@
 /** DSH lifecycle adapter. The independent application owns its own process and data. */
 import Schema from "@deepseek-ai/schemastery";
+import { describeOperation } from "@dsh-plugin-fpl/dsh-core/dsh-runtime/operation-description";
 import { readFileSync } from "node:fs";
 import { applicationRequest } from "./client.mjs";
 const operations = JSON.parse(
@@ -8,27 +9,7 @@ const operations = JSON.parse(
 const schemas = JSON.parse(
   readFileSync(new URL("./schemas.json", import.meta.url), "utf8"),
 );
-function describe(operation) {
-  const selected = {},
-    pending = [operation.operation];
-  while (pending.length) {
-    const value = pending.pop();
-    if (Array.isArray(value)) {
-      pending.push(...value);
-      continue;
-    }
-    if (!value || typeof value !== "object") continue;
-    const name = value.$ref?.split("/").at(-1);
-    if (name && schemas[name] && !selected[name]) {
-      selected[name] = schemas[name];
-      pending.push(schemas[name]);
-    }
-    pending.push(
-      ...Object.values(value).filter((v) => v && typeof v === "object"),
-    );
-  }
-  return { operation: operation.operation, schemas: selected };
-}
+
 const nativeTools = JSON.parse(readFileSync(new URL("./native-tools.json", import.meta.url), "utf8"));
 export const inject = ["dshCore"];
 export const name = "dsh-audio-annotation";
@@ -180,7 +161,7 @@ export const apply = (ctx, config = {}) => {
             (o) => o.operation_id === operation_id,
           );
           if (!operation) throw new Error("应用操作未登记。");
-          return describe(operation);
+          return describeOperation(operation.operation, schemas);
         },
       },
     ];

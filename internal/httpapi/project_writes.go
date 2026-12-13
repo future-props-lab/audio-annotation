@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 	"strings"
 	"unicode/utf8"
@@ -133,26 +134,9 @@ func (a Annotation) installWrites(mux *http.ServeMux) {
 		if err != nil {
 			return err
 		}
-		project, err := a.Store.Project(r.Context(), p.OwnerID, r.PathValue("project"), a.Audio)
+		project, selected, err := a.projectSegment(r.Context(), p.OwnerID, r.PathValue("project"), r.PathValue("segment"), revision)
 		if err != nil {
-			return err
-		}
-		snapshot, err := a.Store.Document(r.Context(), p.OwnerID, project.ID)
-		if err != nil {
-			return err
-		}
-		if snapshot.Revision != revision {
-			return fault.Revision(revision, snapshot.Revision, snapshot)
-		}
-		var selected *document.Segment
-		for i := range snapshot.Segments {
-			if snapshot.Segments[i].ID == r.PathValue("segment") {
-				selected = &snapshot.Segments[i]
-				break
-			}
-		}
-		if selected == nil {
-			return fault.New(404, "not_found", "片段不存在")
+			return projecthttp.WriteRead(w, r, p, nil, err)
 		}
 		if a.Files == nil {
 			return fault.New(503, "media_unavailable", "素材库尚未连接")
@@ -168,9 +152,33 @@ func (a Annotation) installWrites(mux *http.ServeMux) {
 		}
 		defer cleanup()
 		defer clip.Close()
+		if err := p.Refresh(r.Context()); err != nil {
+			return err
+		}
 		w.Header().Set("Content-Type", "audio/wav")
 		w.Header().Set("Content-Disposition", `attachment; filename="segment.wav"`)
 		http.ServeContent(w, r, "segment.wav", timeZero, clip)
 		return nil
 	}))
+}
+
+// Download and saved transcription must select the same revision before cropping.
+func (a Annotation) projectSegment(ctx context.Context, owner, projectID, segmentID string, revision int64) (storage.Project, document.Segment, error) {
+	project, err := a.Store.Project(ctx, owner, projectID, a.Audio)
+	if err != nil {
+		return storage.Project{}, document.Segment{}, err
+	}
+	snapshot, err := a.Store.Document(ctx, owner, project.ID)
+	if err != nil {
+		return storage.Project{}, document.Segment{}, err
+	}
+	if snapshot.Revision != revision {
+		return storage.Project{}, document.Segment{}, fault.Revision(revision, snapshot.Revision, snapshot)
+	}
+	for i := range snapshot.Segments {
+		if snapshot.Segments[i].ID == segmentID {
+			return project, snapshot.Segments[i], nil
+		}
+	}
+	return storage.Project{}, document.Segment{}, fault.New(404, "not_found", "片段不存在")
 }

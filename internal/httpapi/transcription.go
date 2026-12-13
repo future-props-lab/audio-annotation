@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/future-props-lab/audio-annotation/internal/document"
 	"github.com/future-props-lab/audio-annotation/internal/transcription"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projecthttp"
 	"github.com/future-props-lab/fpl-core/packages/go/protocol"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
@@ -59,26 +59,9 @@ func (a Annotation) installTranscription(mux *http.ServeMux) {
 		if body.Expected == nil || *body.Expected < 0 {
 			return fault.New(422, "validation_error", "需要有效的文档修订版本")
 		}
-		project, err := a.Store.Project(r.Context(), p.OwnerID, r.PathValue("project"), a.Audio)
+		project, selected, err := a.projectSegment(r.Context(), p.OwnerID, r.PathValue("project"), r.PathValue("segment"), *body.Expected)
 		if err != nil {
-			return err
-		}
-		snapshot, err := a.Store.Document(r.Context(), p.OwnerID, project.ID)
-		if err != nil {
-			return err
-		}
-		if snapshot.Revision != *body.Expected {
-			return fault.Revision(*body.Expected, snapshot.Revision, snapshot)
-		}
-		var selected *document.Segment
-		for i := range snapshot.Segments {
-			if snapshot.Segments[i].ID == r.PathValue("segment") {
-				selected = &snapshot.Segments[i]
-				break
-			}
-		}
-		if selected == nil {
-			return fault.New(404, "not_found", "片段不存在")
+			return projecthttp.WriteRead(w, r, p, nil, err)
 		}
 		if a.Files == nil {
 			return fault.New(503, "media_unavailable", "素材库尚未连接")
