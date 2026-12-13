@@ -238,6 +238,7 @@ export const AudioWaveform = forwardRef<
     if (!container.current) return;
     const initialPeaks = peaksRef.current;
     let active = true;
+    const controller = new AbortController();
     setReady(false);
     decodedAudio.current = null;
     callbacks.current.onAudioReady(false);
@@ -346,8 +347,11 @@ export const AudioWaveform = forwardRef<
       }),
     ];
 
-    void fetchApiBlob(`/v1/files/${encodeURIComponent(assetId)}/content`)
+    void fetchApiBlob(`/v1/files/${encodeURIComponent(assetId)}/content`, {
+      signal: controller.signal,
+    })
       .then(async (blob) => {
+        if (!active) return;
         const [, explicitlyDecoded] = await Promise.all([
           instance.loadBlob(
             blob,
@@ -362,14 +366,16 @@ export const AudioWaveform = forwardRef<
         decodedAudio.current = decoded;
         callbacks.current.onAudioReady(true);
       })
-      .catch((error) =>
+      .catch((error) => {
+        if (!active) return;
         callbacks.current.onError(
           error instanceof Error ? error.message : "音频加载失败",
-        ),
-      );
+        );
+      });
 
     return () => {
       active = false;
+      controller.abort();
       callbacks.current.onAudioReady(false);
       decodedAudio.current = null;
       subscriptions.forEach((unsubscribe) => unsubscribe());
