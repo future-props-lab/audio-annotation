@@ -226,6 +226,31 @@ it("reuses the create request id only for a matching manual retry", async () => 
   expect(port.created).toHaveBeenCalledTimes(1);
 });
 
+it("keeps the full recording summary separate from warnings and clears stale feedback during retry", async () => {
+  await show();
+  const name = "访谈-" + "a".repeat(140) + ".wav";
+  await act(async () => {
+    await choose([{ ...item, name }], new AbortController().signal, vi.fn());
+  });
+  const pending = Promise.withResolvers<typeof result>();
+  port.post
+    .mockRejectedValueOnce(new ApiError("unavailable", {}, 503))
+    .mockReturnValueOnce(pending.promise);
+  await act(async () => button("创建并打开").click());
+  const summary = host.querySelector('[role="status"]');
+  const warning = host.querySelector('[role="alert"]');
+  expect(summary?.textContent).toBe("已选录音 " + name);
+  expect(warning?.textContent).toContain("请先核对任务列表");
+  expect(warning?.getAttribute("data-tone")).toBe("warning");
+  await act(async () => button("创建并打开").click());
+  expect(button("正在创建").disabled).toBe(true);
+  expect(host.querySelector('[role="alert"]')).toBeNull();
+  expect(host.querySelector('[role="status"]')?.textContent).toBe(
+    "已选录音 " + name,
+  );
+  await act(async () => pending.resolve(result));
+});
+
 it("retries only an uncertain upload without reading the Core file again", async () => {
   await show();
   port.post
@@ -264,6 +289,10 @@ it("refuses an unconfirmed upload or a project for a different recording", async
   await upload(local());
   expect(button("创建并打开").disabled).toBe(true);
   expect(host.textContent).toContain("上传结果未确认");
+  expect(host.querySelector('[role="alert"]')?.getAttribute("data-tone")).toBe(
+    "warning",
+  );
+  expect(host.querySelector('[role="status"]')).toBeNull();
   await act(async () => {
     button("重试上传").click();
   });
@@ -290,6 +319,9 @@ it("validates the size and file kind before uploading or reading a borrowed reco
   Object.defineProperty(file, "size", { value: 100 * 1024 * 1024 + 1 });
   await upload(file);
   expect(host.textContent).toContain("100 MiB");
+  expect(host.querySelector('[role="alert"]')?.getAttribute("data-tone")).toBe(
+    "error",
+  );
   await upload(new File(["text"], "bad.txt", { type: "text/plain" }));
   expect(host.textContent).toContain("请选择 MP3");
   const read = vi.fn();

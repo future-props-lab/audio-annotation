@@ -170,15 +170,50 @@
 
 .annotation-source-actions {
   margin: 18px 0 12px;
+  flex-wrap: wrap;
+}
+
+.annotation-source-feedback {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.annotation-source-feedback p {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.annotation-source-feedback svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--feedback-tone, var(--muted));
+}
+
+.annotation-error,
+.annotation-source-feedback [role="alert"] {
+  --feedback-tone: var(--danger);
+  padding: 9px 11px;
+  border: 1px solid color-mix(in srgb, var(--feedback-tone) 35%, transparent);
+  border-radius: 8px;
+  background: var(--danger-soft);
 }
 
 .annotation-error {
-  padding: 9px 11px;
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
-  border-radius: 8px;
-  background: var(--danger-soft);
   color: var(--danger);
   font-size: 12px;
+}
+
+.annotation-source-feedback [data-tone="warning"] {
+  --feedback-tone: var(--warning);
+  background: var(--warning-soft);
 }
 
 .annotation-rename-modal {

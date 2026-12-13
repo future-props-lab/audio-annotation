@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Upload, X } from "lucide-react";
+import { FileAudio, TriangleAlert, Upload, X } from "lucide-react";
 import { LibraryBrowser } from "@shared/ui/LibraryAttachmentPicker";
 import { TransferFeedback } from "@shared/ui/TransferFeedback";
 import {
@@ -142,16 +142,22 @@ function ProjectForm({ imported, onCreated, onClose }: Props) {
           disabled={!!busy}
           onSelect={choose}
         />
-        {selected && (
-          <p className="annotation-import-note" role="status">
-            已选录音 {selected.name}
-          </p>
-        )}
-        {error ? (
-          <div className="annotation-error" role="alert">
-            {error}
+        {(selected || error) && (
+          <div className="annotation-source-feedback">
+            {selected && (
+              <p role="status">
+                <FileAudio aria-hidden />
+                <span>已选录音 {selected.name}</span>
+              </p>
+            )}
+            {error && (
+              <p role="alert" data-tone={error.tone}>
+                <TriangleAlert aria-hidden />
+                <span>{error.message}</span>
+              </p>
+            )}
           </div>
-        ) : null}
+        )}
         <footer>
           <button
             type="button"

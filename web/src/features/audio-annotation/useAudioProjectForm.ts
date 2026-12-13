@@ -55,6 +55,8 @@ function createProject(
 const uncertain = (cause: unknown) =>
   !(cause instanceof ApiError) || !cause.status || cause.status >= 500;
 
+class UnconfirmedResult extends Error {}
+
 /** One mounted form owns one source selection and one pending write at a time. */
 export function useAudioProjectForm(
   imported: AudioAnnotationImportFile | null,
@@ -64,7 +66,10 @@ export function useAudioProjectForm(
   const [selected, setSelected] = useState<AudioSource | null>(() =>
     initialSource(imported),
   );
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{
+    message: string;
+    tone: "warning" | "error";
+  } | null>(null);
   const [busy, setBusy] = useState<Step | null>(null);
   const [retry, setRetry] = useState<Upload | null>(null);
   const [libraryVersion, refreshLibrary] = useState(0);
@@ -94,7 +99,7 @@ export function useAudioProjectForm(
     active.current = controller;
     const abort = () => controller.abort();
     parent?.addEventListener("abort", abort, { once: true });
-    setError("");
+    setError(null);
     setBusy(step);
     setRetry(null);
     try {
@@ -103,7 +108,10 @@ export function useAudioProjectForm(
       if (controller.signal.aborted) return;
       // The library keeps its own selection and shows the failure inline.
       if (parent) throw cause;
-      setError(cause instanceof Error ? cause.message : "操作失败，请重试");
+      setError({
+        message: cause instanceof Error ? cause.message : "操作失败，请重试",
+        tone: cause instanceof UnconfirmedResult ? "warning" : "error",
+      });
     } finally {
       parent?.removeEventListener("abort", abort);
       active.current = null;
@@ -139,7 +147,7 @@ export function useAudioProjectForm(
     } catch (cause) {
       if (!signal.aborted && uncertain(cause)) {
         setRetry(upload);
-        throw new Error(
+        throw new UnconfirmedResult(
           "上传结果未确认，请先核对文件库。重试将沿用同一次上传。",
         );
       }
@@ -196,7 +204,7 @@ export function useAudioProjectForm(
           throw new Error("任务回执与所选录音不符");
       } catch (cause) {
         if (uncertain(cause))
-          throw new Error(
+          throw new UnconfirmedResult(
             "创建结果未确认，请先核对任务列表。原样重试会沿用同一操作编号。",
           );
         throw cause;

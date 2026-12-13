@@ -131,10 +131,17 @@ for (const width of [1280, 390]) {
       await expect(submit).toBeDisabled();
       expect(uploads).toHaveLength(1);
       await dialog.getByRole("button", { name: "重试上传" }).click();
-      await expect(dialog.getByText("已选录音 " + fileName)).toBeVisible();
+      const summary = dialog.getByText("已选录音 " + fileName);
+      await expect(summary).toBeVisible();
       await expect(dialog.getByLabel("任务名称")).toHaveValue("录音实验");
       await submit.click();
-      await expect(dialog.getByRole("alert")).toContainText("创建结果未确认");
+      const warning = dialog.getByRole("alert");
+      await expect(warning).toContainText("创建结果未确认");
+      const recordingBox = await summary.boundingBox();
+      const warningBox = await warning.boundingBox();
+      expect(
+        warningBox!.y - recordingBox!.y - recordingBox!.height,
+      ).toBeGreaterThanOrEqual(8);
       expect(uploads).toEqual([uploads[0], uploads[0]]);
       expect(projects).toHaveLength(1);
       expect(uploads[0]).not.toBe(projects[0]);
