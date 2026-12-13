@@ -152,21 +152,7 @@ func (s *Store) Projects(ctx context.Context, owner, search string, lookup Looku
 		return nil, fault.New(422, "validation", "搜索内容过长")
 	}
 	search = textutil.Trim(search)
-	rows, err := s.db.QueryContext(ctx, "SELECT id FROM audio_annotation_projects WHERE owner_user_id=? AND lower(title) LIKE lower(?) ORDER BY updated_at DESC,created_at DESC", owner, "%"+search+"%")
-	if err != nil {
-		return nil, err
-	}
-	ids := []string{}
-	for rows.Next() {
-		var id string
-		if err := rows.Scan(&id); err != nil {
-			rows.Close()
-			return nil, err
-		}
-		ids = append(ids, id)
-	}
-	err = rows.Err()
-	rows.Close()
+	ids, err := sqlite.Strings(ctx, s.db, "SELECT id FROM audio_annotation_projects WHERE owner_user_id=? AND lower(title) LIKE lower(?) ORDER BY updated_at DESC,created_at DESC", owner, "%"+search+"%")
 	if err != nil {
 		return nil, err
 	}

@@ -3,13 +3,11 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
-	"sync"
 	"syscall"
 
 	"github.com/future-props-lab/audio-annotation/internal/httpapi"
@@ -23,6 +21,7 @@ import (
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediarender"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediatools"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/retention"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/workshop"
 	"github.com/future-props-lab/fpl-core/packages/go/embedded"
 )
 
@@ -35,53 +34,29 @@ func definition() apphost.Definition {
 			return err
 		}
 		return os.Mkdir(filepath.Join(root, "staging"), 0700)
-	}, Open: func(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
-		db, err := schema.Open(ctx, runtime.Root, "annotation")
-		if err != nil {
-			return nil, nil, err
-		}
-		assetsDB, err := schema.Open(ctx, runtime.Root, "assets")
-		if err != nil {
-			db.Close()
-			return nil, nil, err
-		}
-		renderDB, err := schema.Open(ctx, runtime.Root, "rendering")
-		if err != nil {
-			db.Close()
-			assetsDB.Close()
-			return nil, nil, err
-		}
+	}, Open: openWorkshop}
+}
+
+func openWorkshop(ctx context.Context, runtime apphost.Runtime) (http.Handler, func() error, error) {
+	return workshop.Open(ctx, runtime, "annotation", schema.Open, func(w *workshop.Services) (http.Handler, error) {
+		db, assetsDB, renderDB := w.Business, w.Assets, w.Rendering
 		dispatchDB, err := dispatch.Open(ctx, runtime.Root)
 		if err != nil {
-			renderDB.Close()
-			assetsDB.Close()
-			db.Close()
-			return nil, nil, err
+			return nil, err
 		}
-		cleanup := func() error { return errors.Join(dispatchDB.Close(), renderDB.Close(), assetsDB.Close(), db.Close()) }
+		w.OnClose(dispatchDB.Close)
 		assets, err := media.New(ctx, assetsDB, filepath.Join(runtime.Root, "assets"))
 		if err != nil {
-			cleanup()
-			return nil, nil, err
+			return nil, err
 		}
 		references, err := retention.New(db, assets, "annotation_reference_mutations", "annotation")
 		if err != nil {
-			cleanup()
-			return nil, nil, err
+			return nil, err
 		}
-		if err := references.RecoverExclusive(ctx); err != nil {
-			cleanup()
-			return nil, nil, err
+		if err := references.RecoverBeforeServing(ctx); err != nil {
+			return nil, err
 		}
-		if err := references.ResumePending(ctx); err != nil {
-			cleanup()
-			return nil, nil, err
-		}
-		workerContext, cancelWorker := context.WithCancel(context.Background())
-		var worker sync.WaitGroup
-		worker.Go(func() { references.Run(workerContext) })
-		worker.Go(func() { assets.RunCleanup(workerContext) })
-		closeApplication := func() error { cancelWorker(); worker.Wait(); return cleanup() }
+		w.AddWorkers(references.Run, assets.RunCleanup)
 		lookup := func(ctx context.Context, owner, id string) (storage.SourceAudio, error) {
 			a, err := assets.Describe(ctx, owner, id)
 			return storage.SourceAudio{ID: a.ID, DisplayName: a.DisplayName, OriginalFilename: a.OriginalFilename, MIMEType: a.MIMEType, ByteSize: a.ByteSize}, err
@@ -103,11 +78,12 @@ func definition() apphost.Definition {
 		(assetapi.Library{Store: assets}).Install(mux)
 		(httpapi.Models{Core: runtime.Core}).Install(mux)
 		if err := httpapi.InstallAssistantOperations(mux, runtime.Peers); err != nil {
-			return nil, nil, errors.Join(err, closeApplication())
+			return nil, err
 		}
-		return mux, closeApplication, nil
-	}}
+		return mux, nil
+	})
 }
+
 func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
