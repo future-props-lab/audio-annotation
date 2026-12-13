@@ -14,6 +14,7 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/transcription"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/mediatools"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projecthttp"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 )
@@ -67,11 +68,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return err
 		}
 		rows, err := a.Store.Projects(r.Context(), p.OwnerID, r.URL.Query().Get("query"), a.Audio)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, map[string]any{"items": rows})
-		return nil
+		return projecthttp.WriteRead(w, r, p, map[string]any{"items": rows}, err)
 	}))
 	mux.HandleFunc("GET "+base+"/{project}", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, false)
@@ -79,11 +76,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return err
 		}
 		v, err := a.Store.Project(r.Context(), p.OwnerID, r.PathValue("project"), a.Audio)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteRead(w, r, p, v, err)
 	}))
 	mux.HandleFunc("PATCH "+base+"/{project}", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, true)
@@ -101,11 +94,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return fault.New(422, "validation_error", "需要任务修订版本")
 		}
 		v, err := a.Store.Rename(r.Context(), p.OwnerID, r.PathValue("project"), body.Title, *body.Expected, a.Audio, p.Refresh)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteEdit(w, r, p, v, err)
 	}))
 	mux.HandleFunc("GET "+base+"/{project}/document", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, false)
@@ -113,11 +102,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return err
 		}
 		v, err := a.Store.Document(r.Context(), p.OwnerID, r.PathValue("project"))
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteRead(w, r, p, v, err)
 	}))
 	mux.HandleFunc("PUT "+base+"/{project}/document", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, true)
@@ -129,11 +114,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return err
 		}
 		v, err := a.Store.PutDocument(r.Context(), p.OwnerID, r.PathValue("project"), body, p.Refresh)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteEdit(w, r, p, v, err)
 	}))
 	mux.HandleFunc("POST "+base+"/{project}/document/operations", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, true)
@@ -145,11 +126,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return err
 		}
 		v, err := a.Store.EditDocument(r.Context(), p.OwnerID, r.PathValue("project"), body, p.Refresh)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteEdit(w, r, p, v, err)
 	}))
 	mux.HandleFunc("GET "+base+"/{project}/waveform", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, false)
@@ -157,11 +134,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return err
 		}
 		v, err := a.Store.Waveform(r.Context(), p.OwnerID, r.PathValue("project"))
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteRead(w, r, p, v, err)
 	}))
 	mux.HandleFunc("PUT "+base+"/{project}/waveform", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, true)
@@ -179,11 +152,7 @@ func (a Annotation) Install(mux *http.ServeMux) {
 			return fault.New(422, "validation_error", "需要波形修订版本")
 		}
 		v, err := a.Store.PutWaveform(r.Context(), p.OwnerID, r.PathValue("project"), *body.Expected, body.Waveform, p.Refresh)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, v)
-		return nil
+		return projecthttp.WriteEdit(w, r, p, v, err)
 	}))
 	mux.HandleFunc("GET "+base+"/{project}/export", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, false)

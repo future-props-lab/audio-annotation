@@ -9,6 +9,7 @@ import (
 	"github.com/future-props-lab/audio-annotation/internal/storage"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost"
 	"github.com/future-props-lab/fpl-core/packages/go/apphost/operations"
+	"github.com/future-props-lab/fpl-core/packages/go/apphost/projecthttp"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/fault"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/jsonio"
 	"github.com/future-props-lab/fpl-core/packages/go/toolkit/textutil"
@@ -16,12 +17,9 @@ import (
 )
 
 func projectOperation(w http.ResponseWriter, r *http.Request) (string, error) {
-	op, err := operations.ProjectRequestID(r.Header)
+	op, err := operations.ProjectRequestIDOrNew(r.Header)
 	if err != nil {
 		return "", err
-	}
-	if op == "" {
-		op = uuid.NewString()
 	}
 	if !storage.ValidProjectOperation(op) {
 		return "", fault.New(422, "validation_error", "操作编号无效")
@@ -85,11 +83,7 @@ func (a Annotation) installWrites(mux *http.ServeMux) {
 		result, err := a.createUsing(r, p, body.Title, body.AssetID, func(length int64) (document.Content, error) {
 			return document.Content{Segments: []document.Segment{{ID: uuid.NewSHA1(uuid.NameSpaceURL, []byte("annotation-initial-segment\x00"+p.OwnerID+"\x00"+op)).String(), Start: 0, End: length, Status: "draft"}}}, nil
 		}, op)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, result)
-		return nil
+		return projecthttp.WriteEdit(w, r, p, result, err)
 	}))
 	mux.HandleFunc("POST "+base+"/imports", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, true)
@@ -109,11 +103,7 @@ func (a Annotation) installWrites(mux *http.ServeMux) {
 			return err
 		}
 		result, err := a.create(r, p, body.Title, body.AssetID, body.Content, op)
-		if err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, result)
-		return nil
+		return projecthttp.WriteEdit(w, r, p, result, err)
 	}))
 	mux.HandleFunc("DELETE "+base+"/projects/{project}", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, true)
@@ -131,11 +121,8 @@ func (a Annotation) installWrites(mux *http.ServeMux) {
 		if err := p.Refresh(r.Context()); err != nil {
 			return err
 		}
-		if err := a.Store.DeleteProject(r.Context(), p.OwnerID, r.PathValue("project"), revision, op, a.Audio, p.Refresh); err != nil {
-			return err
-		}
-		jsonio.Write(w, 200, map[string]bool{"deleted": true})
-		return nil
+		err = a.Store.DeleteProject(r.Context(), p.OwnerID, r.PathValue("project"), revision, op, a.Audio, p.Refresh)
+		return projecthttp.WriteDeletion(w, r, p, err)
 	}))
 	mux.HandleFunc("GET "+base+"/projects/{project}/segments/{segment}/audio", handle(func(w http.ResponseWriter, r *http.Request) error {
 		p, err := principal(r, false)
