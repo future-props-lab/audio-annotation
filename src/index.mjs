@@ -1,3 +1,4 @@
+import { watchApplicationReady } from "@dsh-plugin-fpl/dsh-core/dsh-runtime/application-ready";
 /** DSH lifecycle adapter. The independent application owns its own process and data. */
 import Schema from "@deepseek-ai/schemastery";
 import { describeOperation } from "@dsh-plugin-fpl/dsh-core/dsh-runtime/operation-description";
@@ -68,9 +69,6 @@ export const apply = (ctx, config = {}) => {
       }));
     });
     yield () => skillScope.dispose();
-    let disposed = false,
-      unregister,
-      state;
     const tools = [
       {
         name: "list_projects",
@@ -165,10 +163,10 @@ export const apply = (ctx, config = {}) => {
         },
       },
     ];
-    const register = (ready) => {
-      if (disposed || state === ready) return;
-      unregister?.();
-      unregister = ctx.dshCore.registerApplication({
+    yield watchApplicationReady({
+      endpoint,
+      application: "dsh-audio-annotation",
+      register: (ready) => ctx.dshCore.registerApplication({
         id: "audio-annotation",
         name: "录音标注工坊",
         tools,
@@ -186,31 +184,7 @@ export const apply = (ctx, config = {}) => {
               }
             : {}),
         },
-      });
-      state = ready;
-    };
-    const probe = async () => {
-      try {
-        const response = await fetch(new URL("/ready", endpoint), {
-          signal: AbortSignal.timeout(2000),
-          redirect: "error",
-        });
-        const result = response.ok ? await response.json() : null;
-        register(
-          result?.status === "ready" &&
-            result?.application === "dsh-audio-annotation",
-        );
-      } catch {
-        register(false);
-      }
-    };
-    register(false);
-    void probe();
-    const timer = setInterval(() => void probe(), 5000);
-    yield () => {
-      disposed = true;
-      clearInterval(timer);
-      unregister?.();
-    };
+      }),
+    });
   })();
 };
