@@ -1,3 +1,4 @@
+import { runWaveformPlayback } from "./waveformPlayback";
 import { LoadingState } from "@shared/ui/LoadingState";
 import {
   forwardRef,
@@ -155,18 +156,18 @@ export const AudioWaveform = forwardRef<
   useImperativeHandle(
     ref,
     () => ({
-      playPause: () => void waveSurfer.current?.playPause(),
-      playRange: (startMs, endMs) => {
-        const instance = waveSurfer.current;
-        if (!instance) return;
-        void instance
-          .play(startMs / 1000, endMs / 1000)
-          .catch((error: unknown) =>
-            callbacks.current.onError(
-              error instanceof Error ? error.message : "片段播放失败",
-            ),
-          );
-      },
+      playPause: () => runWaveformPlayback(
+        () => waveSurfer.current,
+        (instance) => instance.playPause(),
+        (message) => callbacks.current.onError(message),
+        "音频播放失败",
+      ),
+      playRange: (startMs, endMs) => runWaveformPlayback(
+        () => waveSurfer.current,
+        (instance) => instance.play(startMs / 1000, endMs / 1000),
+        (message) => callbacks.current.onError(message),
+        "片段播放失败",
+      ),
       pause: () => waveSurfer.current?.pause(),
       seekMs: (milliseconds) =>
         waveSurfer.current?.setTime(milliseconds / 1000),
