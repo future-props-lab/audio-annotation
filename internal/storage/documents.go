@@ -34,7 +34,7 @@ type query interface {
 }
 
 func timestamp(value string) (string, error) {
-	for _, layout := range []string{"2006-01-02 15:04:05.999999999", time.RFC3339Nano, "2006-01-02T15:04:05.999999999"} {
+	for _, layout := range []string{"2006-01-02 15:04:05.999999999", time.RFC3339Nano, "2006-01-02T15:04:05.999999999", "2006-01-02 15:04:05.999999999 -0700 MST"} {
 		if parsed, err := time.Parse(layout, value); err == nil {
 			return iso(parsed), nil
 		}
